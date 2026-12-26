@@ -19,7 +19,7 @@
 同样的顶栏、字体、颜色和头像，内容不变。
 
 ## 头像
-- 来自 Riot 的 Data Dragon，直接从官方地址加载，不存进仓库。`common.js` 里 `SHOW_PORTRAITS` 改成 `false` 就全部关掉。
+- 来自 Riot 的 Data Dragon，直接从官方地址加载，不存进仓库。例外：README 的两张界面截图里能看到头像（用户同意，2026-12-26）。`common.js` 里 `SHOW_PORTRAITS` 改成 `false` 就全部关掉。
 - 加载失败或关掉时，显示英雄名字，功能不受影响。
 - 页底写与 Riot 无关的声明。
 - 依据：[开发者政策](https://developer.riotgames.com/policies/general) 写明产品可以使用 Data Dragon。不确定的地方：[2018 年的规定](https://www.riotgames.com/en/legal) 说应用里不能用他们的素材；政策要求产品登记；没写比赛奖金算不算商业用途。
