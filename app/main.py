@@ -42,6 +42,9 @@ def get_planner_options():
         "home_team": planner.HOME_TEAM_ID,
         "regular_min_games": planner.REGULAR_MIN_GAMES,
         "small_sample_games": planner.SMALL_SAMPLE_GAMES,
+        "focus_roles": planner.FOCUS_ROLES,
+        "linked_roles": planner.LINKED_ROLES,
+        "combos": planner.COMBOS,
         "champions": planner.all_champions(app.state.data),
         "teams": app.state.teams,
         "series": planner.list_series(app.state.data),
@@ -61,6 +64,14 @@ def get_team_players(team_id: str, before: date | None = None):
     if not any(t["id"] == team_id for t in app.state.teams):
         raise HTTPException(404, "Unknown team")
     return planner.team_players(app.state.data, team_id, before.isoformat() if before else None)
+
+
+@app.get("/api/planner/teams/{team_id}/pairs")
+def get_pairs_together(team_id: str, before: date | None = None):
+    if not any(t["id"] == team_id for t in app.state.teams):
+        raise HTTPException(404, "Unknown team")
+    return planner.pairs_together(
+        app.state.data, team_id, before.isoformat() if before else None)
 
 
 @app.middleware("http")

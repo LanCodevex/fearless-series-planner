@@ -21,7 +21,7 @@ DATA_DIR = Path(
     os.environ.get("STL_DATA_DIR") or PROJECT_DIR.parent / "stl-hackathon-2026-grid-starter"
 )
 CACHE_FILE = PROJECT_DIR / "cache" / "lcs2026_games.json"
-CACHE_VERSION = 2  # 改了计算方法或缓存格式就加 1，旧缓存会自动重算
+CACHE_VERSION = 3  # 改了计算方法或缓存格式就加 1，旧缓存会自动重算
 
 LANE_START, LANE_END = 150, 600  # 游戏时间（秒）
 # 比赛日按美国西海岸时间算；用 UTC 的话，一个晚上的系列赛会被拆成两天。
@@ -41,13 +41,16 @@ def lcs_2026_series():
 
 
 def scan_series(path):
-    """读一个比赛文件，返回 (每局最后的完整状态, 每局每人的对线期站位)。"""
+    """读一个比赛文件，返回 (每局最后的完整状态, 每局每人的对线期站位, 赛制如 best-of-5)。"""
     final_games = {}
+    series_format = None
     samples = defaultdict(lambda: defaultdict(list))
     with zstandard.open(path, "rt", encoding="utf-8") as f:
         for line in f:
             for event in json.loads(line)["events"]:
                 state = event.get("seriesState") or {}
+                if state.get("format"):
+                    series_format = state["format"]
                 for game in state.get("games") or []:
                     if event.get("includesFullState"):
                         final_games[game["id"]] = game
@@ -59,12 +62,27 @@ def scan_series(path):
                             pos = player.get("position")
                             if pos:
                                 samples[game["id"]][player["id"]].append(pos["x"] - pos["y"])
-    return final_games, samples
+    return final_games, samples, series_format
+
+
+def best_of_number(series_format):
+    """"best-of-5" -> 5；认不出来就返回 None。"""
+    name = series_format.get("name", "") if isinstance(series_format, dict) else series_format or ""
+    number = name.rsplit("-", 1)[-1]
+    return int(number) if name.startswith("best-of-") and number.isdigit() else None
+
+
+def read_bans(game):
+    """按先后顺序返回这一局的禁用：[{champion, team_id}]。"""
+    bans = [a for a in game.get("draftActions") or [] if a["type"] == "ban"]
+    bans.sort(key=lambda a: int(a["sequenceNumber"]))
+    return [{"champion": a["draftable"]["name"], "team_id": a["drafter"]["id"]} for a in bans]
 
 
 def process_series(series, valid_games):
     """返回 (算好的对局, 算不出来的对局及原因)。"""
-    final_games, samples = scan_series(DATA_DIR / series["file"])
+    final_games, samples, series_format = scan_series(DATA_DIR / series["file"])
+    best_of = best_of_number(series_format)
     start = datetime.fromisoformat(series["scheduled_start"].replace("Z", "+00:00"))
     done, skipped = [], []
     for meta in valid_games:
@@ -76,6 +94,7 @@ def process_series(series, valid_games):
             "event": series["event"],
             "start": series["scheduled_start"],
             "date": start.astimezone(LEAGUE_TZ).date().isoformat(),
+            "best_of": best_of,
         }
         game = final_games.get(game_id)
         if game is None:
@@ -102,7 +121,7 @@ def process_series(series, valid_games):
                     for p in players
                 ],
             })
-        done.append({**base, "teams": teams})
+        done.append({**base, "teams": teams, "bans": read_bans(game)})
     return done, skipped
 
 

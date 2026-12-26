@@ -58,7 +58,7 @@
           <span id="edited" class="edited" hidden>Edited</span>
           <button type="button" id="restore" hidden>Restore actual picks</button>
           <div class="add">
-            <label for="add">Add a used champion</label>
+            <label for="add">Find a champion</label>
             <input id="add" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name"
                    role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
             <ul id="suggestions" role="listbox" aria-label="Champions" hidden></ul>
@@ -66,13 +66,23 @@
         </div>
         <div id="used-list"></div>
       </section>
+      <section id="bans" aria-labelledby="bans-title">
+        <div class="used-head">
+          <h2 id="bans-title"></h2>
+          <button type="button" id="load-bans">Load actual bans</button>
+          <button type="button" id="clear-bans">Clear bans</button>
+        </div>
+        <p id="ban-note" role="status"></p>
+        <div id="ban-list"></div>
+      </section>
       <p id="rules"></p>
       <div id="team-heads"></div>
       <div id="lanes"></div>
     </div>
+    <div id="panel" popover role="dialog" aria-labelledby="panel-title"></div>
   </main>
   <footer>
-    <p>Fearless draft: a champion picked by either team cannot be picked again in the same series. Match days use Pacific time. Match data: GRID.</p>
+    <p>Fearless draft: a champion picked by either team cannot be picked again in the same series. A ban lasts one game. Match days use Pacific time. Match data: GRID.</p>
   </footer>
   <script src="common.js"></script>
   <script src="planner.js"></script>
