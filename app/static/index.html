@@ -84,10 +84,21 @@
         <h2 id="used-title" role="status" tabindex="-1"></h2>
         <span id="edited" class="edited" hidden>Edited</span>
         <button type="button" id="restore" hidden>Restore actual picks</button>
+        <button type="button" id="to-plan">Go to series plan</button>
       </div>
       <p id="ban-note" role="status"></p>
       <div id="strip"></div>
       <div id="lanes"></div>
+      <section id="plan" aria-labelledby="plan-title">
+        <div class="plan-top">
+          <h2 id="plan-title" tabindex="-1">Series plan</h2>
+          <div id="plan-teams" class="segments" role="group" aria-label="Team to plan for"></div>
+          <button type="button" id="clear-plan">Clear plan</button>
+        </div>
+        <div id="plan-board"></div>
+        <p id="plan-rules">Your own plan, kept in the link. The last column goes from now to after your main picks. It leaves out bans, which last one game, and the opponent’s picks, which can take more away. A name such as “Inspired: 7 games” is the opposing player who also uses that champion regularly.</p>
+        <datalist id="all-champions"></datalist>
+      </section>
       <section id="against" aria-labelledby="against-title">
         <h2 id="against-title">What opponents ban most</h2>
         <div id="bans-against" class="team-cards"></div>
@@ -106,6 +117,7 @@
     <p>This project isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </footer>
   <script src="common.js"></script>
+  <script src="plan.js"></script>
   <script src="planner.js"></script>
 </body>
 </html>

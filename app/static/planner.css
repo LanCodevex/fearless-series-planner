@@ -161,7 +161,7 @@ p.drain { margin: 0; }
 .quiet .bars { height: 42px; }
 .quiet .bars i::after { height: calc(var(--part) * 24px); }
 
-#pairs, #against { margin-top: 20px; }
+#pairs, #against, #plan { margin-top: 20px; }
 #pairs > h2, #against > h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
 .team-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; }
 .team-cards > div { padding: 10px 14px; border-radius: 0 6px 6px 0; background: var(--sheet); border-left: 4px solid var(--team); }
@@ -174,6 +174,55 @@ p.drain { margin: 0; }
 .pairs strong { font-weight: 600; }
 .pairs small, .closed { font-size: 13px; color: var(--muted); }
 .closed { margin: 2px 0 0; }
+/* The series plan. */
+.plan-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.plan-top h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.plan-top h2:focus { outline: none; }
+.plan-top button { height: 32px; font-size: 14px; }
+#plan { scroll-margin-top: 12px; }
+#plan-board { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+.plan-row { display: grid; grid-template-columns: 142px repeat(var(--games), minmax(0, 1fr)) 124px; }
+.plan-row + .plan-row { border-top: 1px solid var(--line); }
+.plan-row > * { padding: 8px 10px; }
+.plan-row > * + * { border-left: 1px solid var(--line); }
+.plan-head { font: 600 17px/1.2 var(--narrow); }
+.plan-head span:first-child { color: var(--team); }
+.plan-head span:last-child { font: 500 13px/1.2 Barlow, system-ui, sans-serif; color: var(--muted); }
+.plan-who h3 { margin: 0; padding-left: 8px; border-left: 4px solid var(--team); font-size: 21px; line-height: 1.1; font-weight: 600; overflow-wrap: anywhere; }
+.plan-who small { display: block; padding-left: 12px; font-size: 13px; color: var(--muted); }
+.plan-cell { display: flex; flex-direction: column; gap: 4px; }
+.plan-game { display: none; }
+.place { display: flex; align-items: flex-start; gap: 8px; width: 100%; height: auto; padding: 4px; border-color: transparent; text-align: left; font-size: 13px; line-height: 1.25; }
+.place .portrait { flex: none; width: 40px; }
+.place.backup .portrait { width: 28px; }
+.place .text { min-width: 0; }
+.place .text > * { display: block; }
+.place strong { font: 600 18px/1.15 var(--narrow); color: var(--ink); }
+.place.backup strong { font-size: 16px; }
+.place strong small { font: 400 12px/1 Barlow, system-ui, sans-serif; color: var(--muted); }
+.place .played, .place .note { color: var(--muted); }
+.place .last { display: inline; margin: 0; font: inherit; }
+.bad { color: var(--ban); font-weight: 600; }
+.place.problem { border-color: var(--ban); background: #fdf1f0; }
+.place.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.place.empty { display: block; width: auto; align-self: flex-start; padding: 3px 8px; border: 1px dashed #9aa6b2; color: var(--muted); }
+.plan-left { margin: 0; }
+.plan-left b { display: block; font: 700 24px/1.1 var(--narrow); white-space: nowrap; }
+.plan-left .phone { display: none; }
+.plan-left small { font-size: 12px; line-height: 1.2; color: var(--muted); }
+.in-plan { display: block; margin-top: 2px; font: 600 12px/14px var(--narrow); color: var(--accent); }
+#plan-rules { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+#panel.choosing { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); max-height: 60vh; overflow-y: auto; }
+.choosing .about { display: block; }
+.plan-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; }
+.plan-search label { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.plan-search input { flex: 0 1 200px; min-width: 0; height: 34px; }
+.plan-search .bad { flex-basis: 100%; font-size: 13px; }
+.plan-search .bad:empty { display: none; }
+.plan-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.plan-choices .chips { align-items: flex-start; gap: 6px 4px; }
+.plan-choices .hint { margin-top: 8px; }
+
 #rules, #reveal-few { margin: 14px 0 0; max-width: 110ch; font-size: 13px; color: var(--muted); }
 
 /* Stays at the bottom of the window, so the board above keeps its place. */
@@ -228,7 +277,21 @@ p.drain { margin: 0; }
   .choice { border-left: 0; }
   .choice:last-of-type .choice-head { padding-right: 0; }
 }
+/* One line per game under each player. */
+@media (max-width: 900px) {
+  .plan-head { display: none; }
+  .plan-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .plan-row > * + * { border-left: 0; }
+  .plan-left { grid-column: 2; grid-row: 1; text-align: right; }
+  .plan-cell { grid-column: 1 / -1; display: grid; grid-template-columns: 58px minmax(0, 1fr); padding-block: 3px; }
+  .plan-cell .place { grid-column: 2; }
+  .plan-left { max-width: 190px; }
+  .plan-left .phone { display: block; }
+  .plan-game { display: block; padding-top: 6px; font: 600 15px/1.2 var(--narrow); }
+}
 @media (max-width: 640px) {
+  .place.empty { min-height: 40px; padding: 3px 14px; }
+  #panel.choosing { grid-template-columns: minmax(0, 1fr); }
   #strip { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .fives { flex-wrap: nowrap; }
   .fives:has(.no-portrait), .fives:has(.five:nth-child(3)) { flex-wrap: wrap; }

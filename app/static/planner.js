@@ -24,6 +24,11 @@ const state = {
   reveal: false, // show what was really picked in the chosen game
   otherBans: new Map(), // the bans of the mode that is not shown
   focus: new Set(), // roles that stand out
+  plan: new Map(), // the series plan, see plan.js
+  otherPlan: new Map(), // the plan of the mode that is not shown
+  clearedPlan: null, // what "Clear plan" removed, until the next edit
+  planTeam: "", // the team whose plan is shown; empty means the default
+  place: null, // the place in the plan that is being filled, in the panel at the bottom
   selected: null, // the champion in the panel at the bottom
   open: new Set(), // "teamId:role" of the players whose folded champions are shown
 };
@@ -141,6 +146,7 @@ function saveToAddress() {
   if (state.banned.size) {
     query.set("bans", [...state.banned].map(([c, team]) => (team ? `${c}:${team}` : c)).join(","));
   }
+  savePlan(query);
   const focus = ROLES.filter((r) => state.focus.has(r)).join(",");
   if (focus !== options.focus_roles.join(",")) query.set("focus", focus);
   history.replaceState(null, "", `?${query}`);
@@ -175,6 +181,7 @@ function restoreFromAddress() {
     if (roles.length || !query.get("focus")) state.focus = new Set(roles); // an empty list is a choice, a wrong one is not
   }
   if (found || query.get("mode") === "custom") {
+    restorePlan(query);
     for (const item of (query.get("bans") || "").split(",").slice(0, BANS_PER_GAME)) {
       const [champion, team = ""] = item.split(":");
       if (options.champions.includes(champion)) state.banned.set(champion, team);
@@ -217,7 +224,7 @@ async function refresh() {
   const request = ++latestRequest;
   saveToAddress();
   renderSetup();
-  state.selected = null;
+  state.selected = state.place = state.clearedPlan = null;
   $("view").inert = true; // what is on screen no longer matches the choice above
   try {
     let teams, detail = null, before;
@@ -336,10 +343,10 @@ function isStale(last) {
 }
 
 // `key` finds the same button again after redrawing. A small button shows only the portrait.
-function chip(champion, key, actual, { games, last, label, small = false, bannedBy } = {}) {
+function chip(champion, key, actual, { games, last, label, small = false, bannedBy, thisGame = true, onClick } = {}) {
   const used = isUsed(champion, actual);
   const pick = actual.get(champion);
-  const banned = isBanned(champion);
+  const banned = thisGame && isBanned(champion); // a ban does not matter for later games
   const status = used ? (pick ? `used in game ${pick.game} by ${pick.team.name}` : "marked as picked by you")
     : banned ? `banned this game${bannedBy ? ` by ${bannedBy}` : ""}` : "available";
   const button = el("button", `champ ${small ? "small" : "large"} ${used ? "used" : banned ? "banned" : "available"}`);
@@ -352,7 +359,7 @@ function chip(champion, key, actual, { games, last, label, small = false, banned
   if (state.selected === champion) button.classList.add("selected");
   button.setAttribute("aria-label", [champion, label || (games && gamesText(games)), last && `last played ${dayText(last)}`, last && isStale(last) && `over ${options.stale_months} months ago`, status].filter(Boolean).join(", "));
   button.title = `${champion}: ${status}`;
-  button.addEventListener("click", () => select(champion, button.dataset.key));
+  button.addEventListener("click", onClick || (() => select(champion, button.dataset.key)));
   return button;
 }
 
@@ -411,7 +418,7 @@ function renderStrip(actual) {
     .map(([c]) => chip(c, "bans", actual, { small: true, bannedBy }));
   const rows = view.teams.map((team) => [team, banChips(team.id, team.name)]).concat([[null, banChips("")]])
     .filter(([, chips]) => chips.length).map(([team, chips]) => five(team, chips));
-  const game = state.mode === "played" ? state.game : state.customGame;
+  const game = currentGame();
   groups.push(rows.length ? group(`Game ${game} bans`, `this game only, ${state.banned.size} of ${BANS_PER_GAME}`, ...rows)
     : group(`Game ${game} bans`, "this game only", el("p", "none-yet", "None set. Click a champion below to ban it.")));
   $("strip").replaceChildren(...groups);
@@ -763,6 +770,7 @@ function render() {
   renderReveal();
   renderPresets();
   renderBoard(actual);
+  renderPlan(actual);
   renderBansAgainst(actual);
   renderPairs(actual);
   renderPanel(actual);
@@ -787,6 +795,7 @@ function select(champion, key) {
   if ($("view").inert) return;
   if (state.selected === champion && key === ownerKey) return closePanel(); // a second click closes it
   state.selected = champion;
+  state.place = null;
   ownerKey = key;
   render();
   $("panel-title").focus({ preventScroll: true });
@@ -795,20 +804,22 @@ function select(champion, key) {
 
 // The panel must not cover the player whose champion was clicked.
 function showAbovePanel() {
-  const row = document.querySelector(`[data-key="${CSS.escape(ownerKey)}"]`)?.closest(".player-row");
+  const row = document.querySelector(`[data-key="${CSS.escape(ownerKey)}"]`)?.closest(".player-row, .plan-row");
   if (!row) return;
   const hidden = row.getBoundingClientRect().bottom - (innerHeight - $("panel").offsetHeight) + 8;
   if (hidden > 0) scrollBy({ top: hidden });
 }
 
 function closePanel() {
-  if (!state.selected) return;
+  if (!state.selected && !state.place) return;
   const inside = $("panel").contains(document.activeElement);
-  state.selected = null;
+  state.selected = state.place = null;
   if (!view) return;
   render();
   const owner = ownerKey && document.querySelector(`[data-key="${CSS.escape(ownerKey)}"]`);
   if (inside) (owner || $("used-title")).focus({ preventScroll: true });
+  const box = owner?.getBoundingClientRect();
+  if (box && (box.top < 0 || box.bottom > innerHeight)) owner.scrollIntoView({ block: "center" });
 }
 
 // One line per starter who has the champion as a regular pick: "Loki 4 → 3".
@@ -839,15 +850,26 @@ function effectLine(when, summary, lines) {
   return row;
 }
 
-// Keeps keyboard focus clear of the panel.
-new ResizeObserver(() => {
-  document.documentElement.style.scrollPaddingBottom = `${$("panel").offsetHeight + 8}px`;
-}).observe($("panel"));
+// Keeps keyboard focus clear of the panel, but does not move the page for a field inside it.
+function padForPanel() {
+  const inside = $("panel").contains(document.activeElement);
+  document.documentElement.style.scrollPaddingBottom = inside ? "0" : `${$("panel").offsetHeight + 8}px`;
+}
+new ResizeObserver(padForPanel).observe($("panel"));
+document.addEventListener("focusin", (e) => {
+  padForPanel();
+  if (e.target.matches("#view :focus-visible") && !$("panel").contains(e.target)
+    && e.target.getBoundingClientRect().bottom > innerHeight - $("panel").offsetHeight) {
+    e.target.scrollIntoView({ block: "nearest" });
+  }
+});
 
 function renderPanel(actual) {
   const panel = $("panel");
   const champion = state.selected;
-  panel.classList.toggle("idle", !champion);
+  panel.classList.toggle("idle", !champion && !state.place);
+  panel.classList.toggle("choosing", Boolean(state.place));
+  if (state.place) return renderPlacePanel(actual);
   if (!champion) {
     panel.replaceChildren(el("p", "", `${matchMedia("(hover: none)").matches ? "Tap" : "Click"} a champion to compare a ban with a pick.`));
     return;
@@ -897,7 +919,7 @@ function renderPanel(actual) {
     return;
   }
 
-  const last = state.mode === "played" ? state.game === view.detail.best_of : state.customGame === state.bestOf;
+  const last = currentGame() === lastGame();
   const regular = view.teams.some((team) => ROLES.some((role) =>
     playerFor(team, role)?.regular.some((c) => c.name === champion)));
   const full = !banned && state.banned.size >= BANS_PER_GAME;
@@ -1011,6 +1033,7 @@ function setMode(mode) {
   if (state.mode === mode) return;
   state.mode = mode;
   [state.banned, state.otherBans] = [state.otherBans, state.banned]; // each mode keeps its own, like the picks
+  [state.plan, state.otherPlan] = [state.otherPlan, state.plan];
   if (mode === "custom" && !state.left) {
     [state.left, state.right] = options.series.find((s) => s.id === state.series).teams.map((t) => t.id);
   }
@@ -1037,9 +1060,10 @@ async function start() {
   }
   for (const id of ["left", "right"]) {
     for (const team of options.teams) $(id).append(new Option(team.name, team.id));
-    $(id).addEventListener("change", (e) => { state[id] = e.target.value; state.banned.clear(); refresh(); });
+    $(id).addEventListener("change", (e) => { state[id] = e.target.value; state.banned.clear(); dropOtherTeams(); refresh(); });
   }
   $("series").addEventListener("change", (e) => {
+    switchPlanSeries(state.series, e.target.value);
     state.series = e.target.value;
     const series = options.series.find((s) => s.id === state.series);
     state.game = Math.min(state.game, series.games);
@@ -1061,6 +1085,7 @@ async function start() {
   });
   $("setup").addEventListener("submit", (e) => e.preventDefault());
   connectSearch();
+  connectPlan();
   state.focus = new Set(options.focus_roles);
   const at = new URLSearchParams(location.search).get("at"); // a link to one player, from the track record
   restoreFromAddress();
