@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fearless series planner</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="planner.css">
+</head>
+<body>
+  <nav aria-label="Pages">
+    <a href="./" aria-current="page">Series planner</a>
+    <a href="pools.html">Champion pools</a>
+  </nav>
+  <header>
+    <h1>Fearless series planner</h1>
+    <form id="setup">
+      <div class="field">
+        <span class="label" id="mode-label">Start from</span>
+        <div class="segments" role="group" aria-labelledby="mode-label">
+          <button type="button" id="mode-played">Played series</button>
+          <button type="button" id="mode-custom">Your own setup</button>
+        </div>
+      </div>
+      <div class="field" data-mode="played">
+        <label for="series">Series</label>
+        <select id="series"></select>
+      </div>
+      <div class="field" data-mode="played">
+        <span class="label" id="game-label">Before game</span>
+        <div class="segments" id="game" role="group" aria-labelledby="game-label"></div>
+      </div>
+      <div class="field" data-mode="custom" hidden>
+        <label for="left">Team 1</label>
+        <select id="left"></select>
+      </div>
+      <div class="field" data-mode="custom" hidden>
+        <label for="right">Team 2</label>
+        <select id="right"></select>
+      </div>
+      <div class="field" data-mode="custom" hidden>
+        <label for="before">Only matches before (day not included)</label>
+        <div class="date-row">
+          <input type="date" id="before" aria-describedby="date-error">
+          <button type="button" id="clear" hidden>Use full season</button>
+        </div>
+        <p id="date-error" role="alert"></p>
+      </div>
+    </form>
+  </header>
+  <main>
+    <p id="message" role="alert"></p>
+    <div id="view" hidden>
+      <section id="used" aria-labelledby="used-title">
+        <div class="used-head">
+          <h2 id="used-title" role="status" tabindex="-1"></h2>
+          <span id="edited" class="edited" hidden>Edited</span>
+          <button type="button" id="restore" hidden>Restore actual picks</button>
+          <div class="add">
+            <label for="add">Add a used champion</label>
+            <input id="add" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name"
+                   role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+            <ul id="suggestions" role="listbox" aria-label="Champions" hidden></ul>
+          </div>
+        </div>
+        <div id="used-list"></div>
+      </section>
+      <p id="rules"></p>
+      <div id="team-heads"></div>
+      <div id="lanes"></div>
+    </div>
+  </main>
+  <footer>
+    <p>Fearless draft: a champion picked by either team cannot be picked again in the same series. Match days use Pacific time. Match data: GRID.</p>
+  </footer>
+  <script src="common.js"></script>
+  <script src="planner.js"></script>
+</body>
+</html>

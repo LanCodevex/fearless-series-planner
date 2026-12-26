@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LCS 2026 champion pools</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav aria-label="Pages">
+    <a href="./">Series planner</a>
+    <a href="pools.html" aria-current="page">Champion pools</a>
+  </nav>
+  <header>
+    <h1>LCS 2026 champion pools</h1>
+    <form id="filters">
+      <div class="field">
+        <label for="team">Team</label>
+        <select id="team"></select>
+      </div>
+      <div class="field">
+        <label for="before">Only matches before (day not included)</label>
+        <div class="date-row">
+          <input type="date" id="before" aria-describedby="date-error before-help">
+          <button type="button" id="clear" hidden>Show full season</button>
+        </div>
+        <p id="date-error" role="alert"></p>
+      </div>
+    </form>
+  </header>
+  <main>
+    <div id="summary" role="status"></div>
+    <div id="roles"></div>
+  </main>
+  <footer>
+    <p id="before-help">Match days use Pacific time.</p>
+    <p>Positions are worked out from in-game farming and early-game map location, because the match data does not list them.
+       Match data: GRID.</p>
+    <p>Games and shares count only a player’s LCS 2026 games for the selected team. The player who appeared most recently is listed first.</p>
+  </footer>
+  <script src="common.js"></script>
+  <script src="pools.js"></script>
+</body>
+</html>

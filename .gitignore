@@ -1,0 +1,23 @@
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+# Decompressed copies or extracts built from the data (adjust to your project)
+*.parquet
+*.sqlite
+*.duckdb
+
+# 由比赛数据算出来的缓存，同样不能提交
+/cache/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 密钥
+.env
+
+# PyCharm 个人设置（.idea 其余部分会提交，作为使用 JetBrains 工具的证明）
+.idea/workspace.xml
+.idea/shelf/
