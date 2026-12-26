@@ -44,6 +44,7 @@ def get_planner_options():
         "regular_min_games": planner.REGULAR_MIN_GAMES,
         "small_sample_games": planner.SMALL_SAMPLE_GAMES,
         "focus_roles": planner.FOCUS_ROLES,
+        "focus_presets": planner.FOCUS_PRESETS,
         "linked_roles": planner.LINKED_ROLES,
         "combos": planner.COMBOS,
         "champions": planner.all_champions(app.state.data),

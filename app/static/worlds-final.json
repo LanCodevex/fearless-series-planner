@@ -1,0 +1,44 @@
+{
+  "note": "Typed in by hand from public pages. Not from the GRID data set.",
+  "sources": [
+    {"name": "Games of Legends", "url": "https://gol.gg/game/stats/83722/page-summary/"},
+    {"name": "Wikipedia", "url": "https://en.wikipedia.org/wiki/2026_League_of_Legends_World_Championship_final"}
+  ],
+  "roles": ["Top", "Jungle", "Mid", "Bot", "Support"],
+  "teams": [
+    {"id": "BLG", "name": "BLG", "players": ["Bin", "Xun", "Knight", "Viper", "ON"]},
+    {"id": "GEN", "name": "Gen.G", "players": ["Kiin", "Canyon", "Chovy", "Ruler", "Duro"]}
+  ],
+  "games": [
+    {
+      "winner": "GEN", "first_pick": "GEN",
+      "picks": {"BLG": ["K'Sante", "Jarvan IV", "Locke", "Kalista", "Renata Glasc"], "GEN": ["Olaf", "Lee Sin", "Syndra", "Corki", "Nami"]},
+      "bans": {"BLG": ["Qiyana", "Cassiopeia", "Lulu", "Ezreal", "Seraphine"], "GEN": ["Nocturne", "Orianna", "Vi", "Jax", "Camille"]}
+    },
+    {
+      "winner": "BLG", "first_pick": "BLG",
+      "picks": {"BLG": ["Gnar", "Naafiri", "Cassiopeia", "Ziggs", "Camille"], "GEN": ["Vayne", "Cho'Gath", "Orianna", "Ezreal", "Karma"]},
+      "bans": {"BLG": ["Jayce", "Vi", "Galio", "Renekton", "Viktor"], "GEN": ["Nocturne", "Qiyana", "Nautilus", "Lulu", "Akali"]}
+    },
+    {
+      "winner": "BLG", "first_pick": "GEN",
+      "picks": {"BLG": ["Jax", "Vi", "Viktor", "Taliyah", "Alistar"], "GEN": ["Ambessa", "Wukong", "Annie", "Jhin", "Rakan"]},
+      "bans": {"BLG": ["Qiyana", "Jayce", "Lulu", "Xayah", "Poppy"], "GEN": ["Nautilus", "Renekton", "Seraphine", "Kai'Sa", "Sivir"]}
+    },
+    {
+      "winner": "BLG", "first_pick": "GEN",
+      "picks": {"BLG": ["Gwen", "Nocturne", "Twisted Fate", "Yunara", "Neeko"], "GEN": ["Aurora", "Pantheon", "Akali", "Xayah", "Lulu"]},
+      "bans": {"BLG": ["Qiyana", "Jayce", "Seraphine", "Sylas", "Rumble"], "GEN": ["Nautilus", "Skarner", "Kindred", "Renekton", "Galio"]}
+    }
+  ],
+  "stories": [
+    {
+      "champion": "Cassiopeia", "title": "Cassiopeia: banned, then picked",
+      "read": "We think BLG wanted a strong carry for Knight, and put their resources into top, jungle and mid, with Viper on a lower-resource role."
+    },
+    {
+      "champion": "Gwen", "title": "Gwen: never banned, picked in game 4",
+      "read": "We see this as a pick used in place of a ban: with Bin on Gwen, Kiin could not play her."
+    }
+  ]
+}

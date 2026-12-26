@@ -11,7 +11,12 @@ SMALL_SAMPLE_GAMES = 30  # 总局数少于这个数就提示样本少
 HOME_TEAM_ID = "47351"  # Cloud9：默认打开它最近的系列赛，并放在左边
 
 # 对位影响大、默认突出的位置，和互相牵动的位置。来自用户的判断，见 docs/03-use-save-ban.md。
-FOCUS_ROLES = ["Jungle", "Mid", "Bot", "Support"]
+# 上单和 AD 谁更重要，看队伍打哪种体系，教练可以一键切换。
+FOCUS_PRESETS = [
+    {"label": "Top side", "roles": ["Top", "Jungle", "Mid"]},
+    {"label": "Bot side", "roles": ["Jungle", "Mid", "Bot", "Support"]},
+]
+FOCUS_ROLES = FOCUS_PRESETS[1]["roles"]  # 默认
 LINKED_ROLES = [["Jungle", "Mid"], ["Bot", "Support"]]
 
 # 用户确认过的组合，只在这里加。每个位置列出的英雄会两两搭配。

@@ -163,7 +163,8 @@ function restoreFromAddress() {
   }
 
   if (query.has("focus")) {
-    state.focus = new Set(query.get("focus").split(",").filter((r) => ROLES.includes(r)));
+    const roles = query.get("focus").split(",").filter((r) => ROLES.includes(r));
+    if (roles.length || !query.get("focus")) state.focus = new Set(roles); // an empty list is a choice, a wrong one is not
   }
   if (found || query.get("mode") === "custom") {
     for (const item of (query.get("bans") || "").split(",").slice(0, BANS_PER_GAME)) {
@@ -425,6 +426,24 @@ function gamesOn(player, champion) {
   return [...player.regular, ...player.occasional].find((c) => c.name === champion)?.games || 0;
 }
 
+// One click sets the focus for a team that plays through top side or through bot lane.
+function renderPresets() {
+  const now = ROLES.filter((r) => state.focus.has(r)).join();
+  document.querySelector("#presets .segments").replaceChildren(...options.focus_presets.map(({ label, roles }) => {
+    const button = el("button", "", label);
+    button.type = "button";
+    button.dataset.key = `preset:${label}`;
+    button.setAttribute("aria-pressed", roles.join() === now);
+    button.addEventListener("click", () => {
+      state.focus = new Set(roles);
+      saveToAddress();
+      render();
+    });
+    return button;
+  }));
+  $("presets-help").textContent = `${now ? `Highlights ${now.split(",").join(", ")}` : "No role highlighted"}. Counts do not change.`;
+}
+
 /* What was really picked in this game, against the record before the series.
    Edits to used champions and bans do not change it. */
 
@@ -565,6 +584,7 @@ function render() {
   renderUsed(actual);
   renderBans(actual);
   renderReveal();
+  renderPresets();
 
   const period = view.before ? `before ${fullDayText(view.before)}` : "in the full 2026 season";
   $("rules").textContent = `Regular picks: ${options.regular_min_games} or more LCS 2026 games for this team ${period}. `

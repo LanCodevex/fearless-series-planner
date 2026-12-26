@@ -40,6 +40,9 @@
 .used-row .chips { padding-left: 18px; }
 .used-row .wide { grid-column: 2 / -1; }
 
+#presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 14px; }
+#presets span { color: var(--muted); }
+#presets button { height: 34px; }
 #rules { margin: 14px 0 12px; color: var(--muted); }
 #team-heads { position: sticky; top: 0; z-index: 2; padding: 8px 0; background: var(--page); }
 .bar-status { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }

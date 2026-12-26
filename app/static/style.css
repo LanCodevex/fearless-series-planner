@@ -88,7 +88,7 @@ footer p { margin: 0 0 4px; }
   .date-row input { flex: 1; min-width: 0; }
 }
 
-nav { display: flex; gap: 24px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 nav a { padding: 0 0 8px; margin-bottom: -1px; color: var(--muted); text-decoration: none; }
 nav a:hover { color: var(--accent); }
 nav a[aria-current] { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--accent); }
