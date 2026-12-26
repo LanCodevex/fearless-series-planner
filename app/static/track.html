@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track record</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="track.css">
+</head>
+<body>
+  <nav aria-label="Pages">
+    <a href="./">Series planner</a>
+    <a href="pools.html">Champion pools</a>
+    <a href="track.html" aria-current="page">Track record</a>
+  </nav>
+  <main>
+    <h1>How much of the draft do the champion lists cover?</h1>
+    <p id="message" role="alert"></p>
+    <div id="content" hidden>
+      <p id="headline"></p>
+      <p id="method"></p>
+      <p id="comparison"></p>
+      <table id="shares">
+        <caption>Actual picks by what the planner showed before the series</caption>
+        <thead></thead>
+      </table>
+      <section aria-labelledby="misses-title">
+        <h2 id="misses-title"></h2>
+        <p>The player had not used the champion for this team in LCS 2026 before that day. Other leagues and practice games are not in the data. Open a game to see what the planner showed.</p>
+        <div class="scroll"><table id="misses"></table></div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>This page checks how much the lists cover. It does not check whether a pick or a ban was good, and it says nothing about who won. Match days use Pacific time. Match data: GRID.</p>
+  </footer>
+  <script src="common.js"></script>
+  <script src="track.js"></script>
+</body>
+</html>

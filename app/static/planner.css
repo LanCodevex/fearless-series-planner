@@ -81,6 +81,21 @@
 .chip:hover { border-color: var(--accent); }
 .chip.banned { background: #fdeeee; border: 1px dashed #b3423f; color: #8f2320; }
 .chip.banned b { color: inherit; }
+#reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; }
+#reveal button { height: 34px; font-weight: 600; }
+#reveal p { margin: 0; font-weight: 600; }
+#reveal #reveal-few { width: 100%; font-size: 13px; font-weight: 400; color: var(--muted); }
+#reveal-few:empty { display: none; }
+.player-cell { scroll-margin-top: 130px; }
+.player-cell:focus { outline: 3px solid var(--accent); outline-offset: -3px; }
+.real { margin: 10px 0 0; padding-left: 9px; border-left: 4px solid var(--kind); font-size: 13px; }
+.real strong { font-size: 16px; }
+.real span { display: block; color: var(--muted); }
+.real.regular { --kind: #00608a; }
+.real.occasional { --kind: #4aa3cc; }
+.real.none { --kind: #9aa6b2; }
+.real.new { --kind: #c2571a; }
+.chip.picked, .lane.quiet .chip.picked { border: 2px solid var(--ink); color: var(--ink); font-weight: 600; }
 .after-bans { margin: 0; font-size: 13px; font-weight: 600; color: #8f2320; }
 .after-bans.same { font-weight: 400; color: var(--muted); }
 .counts small { font-size: 12px; color: #8f2320; }

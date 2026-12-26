@@ -19,6 +19,7 @@ const state = {
   lineup: {}, // "teamId:role" -> player id, only where the user chose someone
   // Both.
   banned: new Map(), // champion -> id of the team that banned it, or "" when the user added it
+  reveal: false, // show what was really picked in the chosen game
   otherBans: new Map(), // the bans of the mode that is not shown
   focus: new Set(), // roles that stand out
 };
@@ -119,6 +120,7 @@ function saveToAddress() {
     query.set("game", state.game);
     put("added", state.added);
     put("removed", state.removed);
+    if (state.reveal) query.set("picks", "1");
   } else {
     query.set("mode", "custom");
     query.set("left", state.left);
@@ -157,6 +159,7 @@ function restoreFromAddress() {
   if (found) {
     state.added = champions("added");
     state.removed = champions("removed");
+    state.reveal = query.get("picks") === "1" && state.game === game;
   }
 
   if (query.has("focus")) {
@@ -252,6 +255,7 @@ function renderSetup() {
         state.game = i + 1;
         resetEdits();
         state.banned.clear();
+        state.reveal = false;
         refresh();
         document.querySelector(`[data-key="game-${i + 1}"]`).focus();
       });
@@ -421,6 +425,46 @@ function gamesOn(player, champion) {
   return [...player.regular, ...player.occasional].find((c) => c.name === champion)?.games || 0;
 }
 
+/* What was really picked in this game, against the record before the series.
+   Edits to used champions and bans do not change it. */
+
+const KIND_TEXT = {
+  regular: () => "regular pick",
+  occasional: () => `played 1–${options.regular_min_games - 1} times`,
+  new: () => "not on record",
+  none: () => "no games on record yet", // a new player, not a surprising champion
+};
+
+function realPick(team, role) {
+  if (state.mode !== "played" || !state.reveal) return null;
+  const { champion } = view.detail.games.find((g) => g.number === state.game).lineups[team.id][role];
+  const player = playerFor(team, role);
+  const has = (list) => list.some((c) => c.name === champion);
+  if (!player.games) return { champion, kind: "none" };
+  return { champion, kind: has(player.regular) ? "regular" : has(player.occasional) ? "occasional" : "new" };
+}
+
+function renderReveal() {
+  $("reveal").hidden = state.mode !== "played";
+  $("show-picks").textContent = state.reveal ? "Hide actual picks" : "Show actual picks";
+  const count = { regular: 0, occasional: 0, new: 0, none: 0 };
+  const few = [];
+  if (state.reveal && state.mode === "played") {
+    for (const team of view.teams) {
+      for (const role of ROLES) {
+        count[realPick(team, role).kind] += 1;
+        const player = playerFor(team, role);
+        if (player.games < options.small_sample_games) few.push(player.name);
+      }
+    }
+  }
+  $("reveal-few").textContent = few.length
+    ? `Under ${options.small_sample_games} games on record, so not counted on the Track record page: ${few.join(", ")}` : "";
+  $("reveal-summary").textContent = state.reveal
+    ? `Game ${state.game}: ${count.regular} regular, ${count.occasional} ${KIND_TEXT.occasional()}, ${count.new} ${KIND_TEXT.new()}${count.none ? `, ${count.none} by players with no games on record yet` : ""}`
+    : "";
+}
+
 function playerFor(team, role) {
   const players = team.roles[role];
   if (state.mode === "played") {
@@ -440,6 +484,7 @@ const leftAfterBans = (player, actual) =>
 
 function playerCell(team, role, actual) {
   const cell = el("section", "player-cell");
+  cell.dataset.cell = `${team.id}:${role}`;
   const player = playerFor(team, role);
   const facts = el("div");
   const picks = el("div");
@@ -486,7 +531,21 @@ function playerCell(team, role, actual) {
     facts.append(el("p", "left", "No regular picks yet")); // "0 of 0" would look like none left
   }
 
-  const chips = (list) => list.map((c) => chip(c.name, `${team.id}:${role}`, actual, { games: c.games }));
+  const real = realPick(team, role);
+  if (real) {
+    const line = el("p", `real ${real.kind}`, "Picked ");
+    line.append(el("strong", "", real.champion), el("span", "", KIND_TEXT[real.kind]()));
+    facts.append(line);
+  }
+
+  const chips = (list) => list.map((c) => {
+    const button = chip(c.name, `${team.id}:${role}`, actual, { games: c.games });
+    if (c.name === real?.champion) {
+      button.classList.add("picked");
+      button.setAttribute("aria-label", `${button.getAttribute("aria-label")}, picked in this game`);
+    }
+    return button;
+  });
   if (player.regular.length) picks.append(chipRow(chips(player.regular)));
   if (player.occasional.length) {
     const most = options.regular_min_games - 1;
@@ -505,6 +564,7 @@ function render() {
   const actual = actualPicks();
   renderUsed(actual);
   renderBans(actual);
+  renderReveal();
 
   const period = view.before ? `before ${fullDayText(view.before)}` : "in the full 2026 season";
   $("rules").textContent = `Regular picks: ${options.regular_min_games} or more LCS 2026 games for this team ${period}. `
@@ -820,6 +880,7 @@ async function start() {
     state.game = Math.min(state.game, series.games);
     resetEdits();
     state.banned.clear();
+    state.reveal = false;
     $("message").textContent = "";
     refresh();
   });
@@ -828,11 +889,23 @@ async function start() {
   $("restore").addEventListener("click", restoreActual);
   $("load-bans").addEventListener("click", loadActualBans);
   $("clear-bans").addEventListener("click", clearBans);
+  $("show-picks").addEventListener("click", () => {
+    state.reveal = !state.reveal;
+    saveToAddress();
+    render();
+  });
   $("setup").addEventListener("submit", (e) => e.preventDefault());
   connectSearch();
   state.focus = new Set(options.focus_roles);
+  const at = new URLSearchParams(location.search).get("at"); // a link to one player, from the track record
   restoreFromAddress();
-  refresh();
+  await refresh();
+  const cell = at && document.querySelector(`[data-cell="${CSS.escape(at)}"]`);
+  if (cell) {
+    cell.tabIndex = -1;
+    cell.focus({ preventScroll: true });
+    cell.scrollIntoView({ block: "start" });
+  }
 }
 
 start();

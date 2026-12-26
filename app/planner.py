@@ -132,3 +132,95 @@ def pairs_together(data, team_id, before=None):
                     counts[a, b, picks[role_a]["player_id"], picks[role_b]["player_id"]] += 1
     return [{"champions": [a, b], "players": [x, y], "games": n}
             for (a, b, x, y), n in sorted(counts.items())]
+
+
+def pick_kind(player, champion):
+    """这次选择在开局前的记录里算哪一类：regular、occasional 或 new（没用过）。"""
+    for kind in ("regular", "occasional"):
+        if any(c["name"] == champion for c in player[kind]):
+            return kind
+    return "new"
+
+
+def role_champions(data, before):
+    """{位置: {选手: 用过的英雄和局数}}，所有战队，只算 before 之前的比赛。"""
+    result = {role: {} for role in ROLES}
+    for game in data["games"]:
+        if game["date"] >= before:
+            continue
+        for team in game["teams"]:
+            for p in team["players"]:
+                result[p["role"]].setdefault(p["player_id"], Counter())[p["champion"]] += 1
+    return result
+
+
+def track_record(data):
+    """每次实际选择和开局前记录的对照。只算开局前至少有 SMALL_SAMPLE_GAMES 局的选手。
+
+    规则见 docs/04-check-against-history.md。
+    """
+    counts = {"all": Counter(), "game": {}, "role": {role: Counter() for role in ROLES}}
+    excluded, misses = 0, []
+    listed = still_open = same_length = 0
+    seen = {"series": set(), "players": set(), "teams": set()}
+    for series in list_series(data):  # 最近的在前
+        detail = series_detail(data, series["id"])
+        pools = {t["id"]: team_players(data, t["id"], series["date"]) for t in series["teams"]}
+        by_role = role_champions(data, series["date"])
+        used = set()
+        for game in detail["games"]:
+            gone = used | {b["champion"] for b in game["bans"]}
+            for team in series["teams"]:
+                for role in ROLES:
+                    pick = game["lineups"][team["id"]][role]
+                    player = next((p for p in pools[team["id"]][role]
+                                   if p["player_id"] == pick["player_id"]), None)
+                    if player is None or player["games"] < SMALL_SAMPLE_GAMES:
+                        excluded += 1
+                        continue
+                    seen["series"].add(series["id"])
+                    seen["players"].add(pick["player_id"])
+                    seen["teams"].add(team["id"])
+                    names = {c["name"] for c in player["regular"] + player["occasional"]}
+                    listed += len(names)
+                    still_open += len(names - gone)
+                    # 对比用：同位置其他选手最常用的英雄，列同样多个，能不能也包含这次选择
+                    others = Counter()
+                    for player_id, champions in by_role[role].items():
+                        if player_id != pick["player_id"]:
+                            others.update(champions)
+                    top = sorted(others, key=lambda c: (-others[c], c))[:len(names)]
+                    same_length += pick["champion"] in top
+                    kind = pick_kind(player, pick["champion"])
+                    for counter in (counts["all"], counts["role"][role],
+                                    counts["game"].setdefault(game["number"], Counter())):
+                        counter[kind] += 1
+                    if kind == "new":
+                        opponent = next(t for t in series["teams"] if t is not team)
+                        misses.append({
+                            "series_id": series["id"], "date": series["date"], "team_id": team["id"],
+                            "game": game["number"], "team": team["name"],
+                            "opponent": opponent["name"], "role": role,
+                            "player": pick["name"], "champion": pick["champion"],
+                            "games_on_record": player["games"],
+                        })
+            used |= {p["champion"] for lineup in game["lineups"].values() for p in lineup.values()}
+
+    def row(label, counter):
+        kinds = {kind: counter[kind] for kind in ("regular", "occasional", "new")}
+        return {"label": label, "picks": counter.total(), **kinds}
+
+    return {
+        "min_games": SMALL_SAMPLE_GAMES,
+        "regular_min_games": REGULAR_MIN_GAMES,
+        "series": len(list_series(data)),
+        "excluded": excluded,
+        "counted": {name: len(ids) for name, ids in seen.items()},
+        "average_listed": listed / counts["all"].total(),
+        "average_open": still_open / counts["all"].total(),
+        "same_length_list": same_length,
+        "all": row("All games", counts["all"]),
+        "by_game": [row(f"Game {n}", c) for n, c in sorted(counts["game"].items())],
+        "by_role": [row(role, c) for role, c in counts["role"].items()],
+        "misses": misses,
+    }

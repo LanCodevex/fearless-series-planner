@@ -15,6 +15,7 @@ from app.pool import list_teams, team_pool
 async def lifespan(app):
     app.state.data = load_cache()
     app.state.teams = list_teams(app.state.data)
+    app.state.track_record = planner.track_record(app.state.data)
     yield
 
 
@@ -49,6 +50,11 @@ def get_planner_options():
         "teams": app.state.teams,
         "series": planner.list_series(app.state.data),
     }
+
+
+@app.get("/api/track-record")
+def get_track_record():
+    return app.state.track_record
 
 
 @app.get("/api/planner/series/{series_id}")
