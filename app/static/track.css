@@ -39,6 +39,16 @@ i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-
   #shares th, #shares td { padding: 8px 6px; }
   #shares thead i { display: none; }
   #shares small { display: block; margin: 0; }
-  #misses th, #misses td { padding: 8px 8px; }
-  #misses td small { display: block; margin: 0; }
+  /* Each pick takes two lines, so nothing is hidden to the side. */
+  #misses, #misses tbody { display: block; }
+  #misses thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read aloud */
+  #misses tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 8px 12px; border-top: 1px solid var(--line); }
+  #misses td { width: auto; padding: 0; border: 0; white-space: normal; }
+  #misses .champion { order: 1; }
+  #misses .player-name { order: 2; }
+  #misses .record { order: 3; margin-left: auto; font-size: 13px; color: var(--muted); }
+  #misses .record::after { content: " games on record"; }
+  #misses .teams { order: 5; font-size: 13px; color: var(--muted); }
+  #misses .when { order: 4; font-size: 13px; }
+  #misses tr::before { content: ""; order: 4; width: 100%; } /* second line starts here */
 }

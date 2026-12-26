@@ -53,6 +53,7 @@ function renderShares() {
 }
 
 function renderMisses() {
+  $("misses").setAttribute("role", "table"); // the phone layout would drop the table roles
   $("misses-title").textContent = `All ${record.misses.length} picks that were not on record`;
   const head = $("misses").createTHead().insertRow();
   for (const text of ["Game", "Player", "Picked", "Games on record", "Teams"]) {
@@ -60,18 +61,22 @@ function renderMisses() {
     th.scope = "col";
     head.append(th);
   }
+  head.setAttribute("role", "row");
+  for (const th of head.cells) th.setAttribute("role", "columnheader");
   const body = $("misses").createTBody();
   for (const miss of record.misses) {
     const tr = body.insertRow();
-    const player = el("td", "", miss.player);
+    const player = el("td", "player-name", miss.player);
     player.append(el("small", "", miss.role));
     const link = el("a", "", `${dayText(miss.date)}, game ${miss.game}`);
     link.href = `./?series=${miss.series_id}&game=${miss.game}&picks=1&at=${miss.team_id}:${miss.role}`;
     link.setAttribute("aria-label", `${dayText(miss.date)}, game ${miss.game}, ${miss.team} vs ${miss.opponent}`);
-    const game = el("td");
+    const game = el("td", "when");
     game.append(link);
-    tr.append(game, player, el("td", "champion", miss.champion), el("td", "", miss.games_on_record),
-      el("td", "", `${miss.team} vs ${miss.opponent}`));
+    tr.append(game, player, el("td", "champion", miss.champion), el("td", "record", miss.games_on_record),
+      el("td", "teams", `${miss.team} vs ${miss.opponent}`));
+    tr.setAttribute("role", "row");
+    for (const cell of tr.cells) cell.setAttribute("role", "cell");
   }
 }
 

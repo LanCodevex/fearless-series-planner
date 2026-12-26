@@ -13,9 +13,13 @@
 #message { margin: 20px 0 0; color: var(--warn); }
 #message:empty { display: none; }
 
-#used { margin-top: 22px; }
-.used-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 40px; }
-.used-head h2 { margin: 0; font-size: 18px; font-weight: 650; }
+#toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; }
+#toolbar button, #toolbar input { height: 34px; font-size: 14px; }
+#titles { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; min-height: 26px; margin-top: 10px; }
+#titles h2 { margin: 0; font-size: 16px; font-weight: 650; }
+#titles #bans-title { font-size: 14px; }
+#titles button { height: 26px; padding: 0 8px; font-size: 13px; }
+#hint { margin: 0 0 0 auto; font-size: 14px; color: var(--muted); }
 .edited { padding: 2px 10px; border-radius: 4px; background: var(--warn); color: #fff; font-size: 13px; font-weight: 600; }
 .add { position: relative; display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .add label { margin: 0; }
@@ -30,24 +34,21 @@
 
 #view[inert] { opacity: .45; transition: opacity .15s .15s; }
 #used-title:focus { outline: none; }
-.used-team { padding-left: 25px; font-size: 14px; }
-.stacked-team { display: none; width: 100%; font-size: 13px; color: var(--muted); }
-#used-list { margin-top: 8px; }
+.stacked-team { display: none; font-size: 13px; color: var(--muted); }
+#ban-list { margin-bottom: 8px; }
 /* Same columns as the lanes below, so each team stays on its own side. */
 .used-row, #team-heads, .lane { display: grid; grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr); }
-.used-row { padding: 5px 0; border-top: 1px solid var(--line); }
-.used-row > :first-child { padding-top: 4px; font-size: 13px; color: var(--muted); }
-.used-row .chips { padding-left: 18px; }
+.used-row { padding: 1px 0; border-top: 1px solid var(--line); }
+.used-row > :first-child { padding-top: 3px; font-size: 13px; color: var(--muted); }
+.used-row .chips { padding-left: 11px; }
 .used-row .wide { grid-column: 2 / -1; }
 
-#presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 14px; }
+#presets { display: flex; align-items: center; gap: 10px; }
 #presets span { color: var(--muted); }
-#presets button { height: 34px; }
-#rules { margin: 14px 0 12px; color: var(--muted); }
-#team-heads { position: sticky; top: 0; z-index: 2; padding: 8px 0; background: var(--page); }
+#rules, #reveal-few { margin: 12px 0 0; max-width: 110ch; font-size: 13px; color: var(--muted); }
+#team-heads { position: sticky; top: 0; z-index: 2; padding: 5px 0; background: var(--page); }
 .bar-status { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.bar-status .edited { padding: 1px 8px; }
-.bar-status button { height: 26px; padding: 0 8px; font-size: 13px; }
+.bar-status button { border-color: var(--warn); color: var(--warn); height: 26px; padding: 0 8px; font-size: 13px; }
 .team-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; padding-left: 18px; }
 .team-head strong { font-size: 18px; font-weight: 650; }
 .counts { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-size: 14px; color: var(--muted); }
@@ -84,10 +85,8 @@
 .chip:hover { border-color: var(--accent); }
 .chip.banned { background: #fdeeee; border: 1px dashed #b3423f; color: #8f2320; }
 .chip.banned b { color: inherit; }
-#reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; }
-#reveal button { height: 34px; font-weight: 600; }
-#reveal p { margin: 0; font-weight: 600; }
-#reveal #reveal-few { width: 100%; font-size: 13px; font-weight: 400; color: var(--muted); }
+#reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+#reveal p { margin: 0; font-size: 14px; font-weight: 600; }
 #reveal-few:empty { display: none; }
 .player-cell { scroll-margin-top: 130px; }
 .player-cell:focus { outline: 3px solid var(--accent); outline-offset: -3px; }
@@ -104,14 +103,9 @@
 .counts small { font-size: 12px; color: #8f2320; }
 .counts .quiet b { color: inherit; font-weight: 500; }
 
-#bans { margin-top: 12px; }
-#bans h2 { font-size: 15px; }
-#bans .used-head button { height: 32px; font-size: 14px; }
-#bans .ban-team { padding-left: 7px; }
-.ban-team { width: 100%; margin: 0; font-size: 13px; color: var(--muted); }
 #ban-note { margin: 4px 0 0; font-size: 13px; color: var(--warn); }
 #ban-note:empty { display: none; }
-#bans .chip.banned { border: 1px solid #e3b9b7; }
+#ban-list .chip.banned { border: 1px solid #e3b9b7; }
 .pairs ul { margin: 0; padding: 0; list-style: none; }
 .pairs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 14px; line-height: 1.6; }
 .pairs strong { font-weight: 600; }
@@ -142,10 +136,27 @@
 #panel .hint { margin-top: 10px; font-size: 12px; color: var(--muted); }
 
 .occasional .chip { height: 27px; font-size: 14px; }
-.used-row .chip { height: 27px; font-size: 14px; background: transparent; border-color: transparent; padding: 0 7px; }
+.used-row .chip { height: 25px; font-size: 14px; background: transparent; border-color: transparent; padding: 0 7px; }
 .used-row .chip:hover { border-color: var(--accent); }
 .used-row .chip.available { border: 1px dashed var(--warn); color: var(--warn); }
 
+.more { height: 30px; padding: 0 9px; border-style: dashed; font-size: 13px; color: var(--muted); background: transparent; }
+/* A role without focus takes two or three short lines instead of a full block. */
+.lane.quiet .lane-head { padding-top: 10px; }
+.lane.quiet .focus { margin-top: 0; }
+.lane.quiet .player-cell { padding-top: 10px; padding-bottom: 10px; }
+.lane.quiet .player-cell h4 { font-size: 16px; }
+.lane.quiet .record { margin: 0; }
+.lane.quiet .left { margin: 0; color: var(--muted); }
+.lane.quiet .left strong { display: inline; font-size: 14px; font-weight: 600; }
+.lane.quiet .after-bans { font-size: 13px; }
+.lane.quiet .real { margin-top: 4px; }
+.lane.quiet .real strong { font-size: 14px; }
+.lane.quiet .real span { display: inline; margin-left: 6px; }
+
+@media (max-width: 1300px) {
+  .team-head strong { width: 100%; } /* both teams break the same way */
+}
 @media (max-width: 1180px) {
   .player-cell { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .left { margin-top: 4px; }
@@ -157,8 +168,9 @@
   .team-head { padding-left: 0; gap: 0 12px; }
   .team-head strong { font-size: 15px; }
   .counts { font-size: 13px; gap: 0 9px; }
-  .used-teams { display: none; }
-  .stacked-team { display: block; }
+  .stacked-team { display: block; width: 100%; }
+  .player-cell { scroll-margin-top: 145px; }
+  #hint { margin-left: 0; }
   .used-row, .lane { grid-template-columns: minmax(0, 1fr); }
   .used-row .chips { padding-left: 0; }
   .used-row .wide { grid-column: auto; }
@@ -172,5 +184,8 @@
 }
 @media (max-width: 560px) {
   #series, #left, #right { min-width: 0; }
-  .chip, .occasional .chip, .used-row .chip { height: 34px; }
+  .chip, .occasional .chip { height: 34px; }
+  .used-row .chips { gap: 2px; }
+  .used-row .chip { height: 30px; padding: 0 5px; }
+  .used-row .chip:first-of-type { margin-left: -5px; }
 }

@@ -16,13 +16,19 @@ const state = {
   left: "",
   right: "",
   used: new Set(),
+  bestOf: 5,
+  customGame: 1,
   lineup: {}, // "teamId:role" -> player id, only where the user chose someone
   // Both.
   banned: new Map(), // champion -> id of the team that banned it, or "" when the user added it
   reveal: false, // show what was really picked in the chosen game
   otherBans: new Map(), // the bans of the mode that is not shown
   focus: new Set(), // roles that stand out
+  open: new Set(), // "teamId:role" of the players whose folded champions are shown
 };
+
+const narrow = matchMedia("(max-width: 800px)"); // same width as in planner.css
+const GAMES_PER_SERIES = [3, 5];
 
 const teamName = (id) => options.teams.find((t) => t.id === id).name;
 
@@ -125,6 +131,8 @@ function saveToAddress() {
     query.set("mode", "custom");
     query.set("left", state.left);
     query.set("right", state.right);
+    query.set("bo", state.bestOf);
+    query.set("next", state.customGame);
     if (dateFilter.value) query.set("before", dateFilter.value);
     put("used", state.used);
     const chosen = Object.entries(state.lineup).map(([slot, player]) => `${slot}:${player}`);
@@ -180,6 +188,11 @@ function restoreFromAddress() {
   [state.left, state.right] = valid ? [left, right] : series.teams.map((t) => t.id);
   if (!valid) $("message").textContent = "The teams in the link were not found. Showing two other teams instead.";
   state.used = champions("used");
+  const bestOf = Number(query.get("bo"));
+  if (GAMES_PER_SERIES.includes(bestOf)) state.bestOf = bestOf;
+  // Older links have no game number: ten champions are used in each game.
+  const next = query.has("next") ? Number(query.get("next")) : Math.ceil(state.used.size / 10) + 1;
+  state.customGame = Number.isInteger(next) && next >= 1 ? Math.min(next, state.bestOf) : 1;
   for (const item of (query.get("lineup") || "").split(",").filter(Boolean)) {
     const [team, role, player] = item.split(":");
     if (!knownTeam(team) || !ROLES.includes(role) || !player) continue;
@@ -237,6 +250,39 @@ async function refresh() {
 
 /* ---------- Drawing ---------- */
 
+// A row of buttons where one is chosen.
+function drawChoices(box, key, values, chosen, label, choose) {
+  box.replaceChildren(...values.map((value) => {
+    const button = el("button", "", label(value));
+    button.type = "button";
+    button.dataset.key = `${key}-${value}`;
+    button.setAttribute("aria-pressed", value === chosen);
+    button.addEventListener("click", () => {
+      if (value === chosen) return;
+      choose(value);
+      refresh();
+      document.querySelector(`[data-key="${key}-${value}"]`).focus();
+    });
+    return button;
+  }));
+}
+
+// Used champions stay for the whole series; bans are for one game.
+function setCustomGame(game) {
+  if (game !== state.customGame) state.banned.clear();
+  state.customGame = game;
+}
+
+function customTitle(count) {
+  const game = state.customGame;
+  const expected = (game - 1) * 10;
+  const marked = `${count} ${count === 1 ? "champion" : "champions"} marked as picked`;
+  if (count > game * 10) return `${marked}, more than the ${game * 10} possible by the end of game ${game}`;
+  // More than before this game is fine: the coach may be trying a pick in the game itself.
+  if (count > expected) return expected ? `${marked} (${expected} expected before game ${game})` : marked;
+  return expected ? `${count} of ${expected} used champions marked before game ${game}` : "No champions used before game 1";
+}
+
 function renderSetup() {
   for (const field of document.querySelectorAll("[data-mode]")) {
     field.hidden = field.dataset.mode !== state.mode;
@@ -265,6 +311,12 @@ function renderSetup() {
   } else {
     $("left").value = state.left;
     $("right").value = state.right;
+    drawChoices($("length"), "length", GAMES_PER_SERIES, state.bestOf, (n) => `BO${n}`, (n) => {
+      state.bestOf = n;
+      setCustomGame(Math.min(state.customGame, n));
+    });
+    drawChoices($("custom-game"), "custom-game", Array.from({ length: state.bestOf }, (_, i) => i + 1),
+      state.customGame, String, setCustomGame);
     for (const [select, other] of [[$("left"), state.right], [$("right"), state.left]]) {
       for (const option of select.options) option.disabled = option.value === other;
     }
@@ -307,7 +359,7 @@ function renderUsed(actual) {
     + (state.mode === "played" ? [...state.added].filter((c) => !actual.has(c)).length : state.used.size);
   const marked = state.mode === "played" ? state.added.size : 0;
   const champions = (n) => `${n} ${n === 1 ? "champion" : "champions"}`;
-  $("used-title").textContent = state.mode === "custom" ? `${champions(count)} used`
+  $("used-title").textContent = state.mode === "custom" ? customTitle(count)
     : `${champions(count - marked)} used before game ${state.game}${marked ? `, plus ${marked} marked by you` : ""}`;
 
   const edited = isEdited();
@@ -321,10 +373,6 @@ function renderUsed(actual) {
     rows.push(row);
   };
   if (state.mode === "played") {
-    if (state.game > 1) {
-      addRow("", ...view.teams.map((t) => el("strong", "used-team", t.name)));
-      rows[0].classList.add("used-teams");
-    }
     for (const game of view.detail.games.filter((g) => g.number < state.game)) {
       addRow(`Game ${game.number}`, ...view.teams.map((team) => {
         const cell = chipRow(ROLES.map((role) =>
@@ -368,14 +416,14 @@ function renderBans(actual) {
   if ([...state.banned.values()].some(Boolean)) {
     addRow("Banned by", ...view.teams.map((team) => {
       const cell = chipRow(chips(team.id));
-      cell.prepend(el("span", "ban-team", team.name));
+      cell.prepend(el("span", "stacked-team", team.name));
       cell.setAttribute("role", "group");
       cell.setAttribute("aria-label", `Banned by ${team.name}`);
       return cell;
     }));
   }
   const own = chips("");
-  if (own.length) addRow("Added", chipRow(own, "chips wide"));
+  if (own.length) addRow("Added bans", chipRow(own, "chips wide"));
   $("ban-list").replaceChildren(...rows);
 }
 
@@ -441,7 +489,6 @@ function renderPresets() {
     });
     return button;
   }));
-  $("presets-help").textContent = `${now ? `Highlights ${now.split(",").join(", ")}` : "No role highlighted"}. Counts do not change.`;
 }
 
 /* What was really picked in this game, against the record before the series.
@@ -505,7 +552,7 @@ function playerCell(team, role, actual) {
   const cell = el("section", "player-cell");
   cell.dataset.cell = `${team.id}:${role}`;
   const player = playerFor(team, role);
-  const facts = el("div");
+  const facts = el("div", "facts");
   const picks = el("div");
   cell.append(facts, picks);
   facts.append(el("p", "team", team.name));
@@ -544,7 +591,8 @@ function playerCell(team, role, actual) {
     if (state.banned.size) {
       const after = leftAfterBans(player, actual);
       const same = after === regularLeft(player, actual);
-      facts.append(el("p", `after-bans${same ? " same" : ""}`, `${after} left after bans`));
+      // A quiet role stays short: the line is left out when the bans change nothing.
+      if (!same || state.focus.has(role)) facts.append(el("p", `after-bans${same ? " same" : ""}`, `${after} left after bans`));
     }
   } else {
     facts.append(el("p", "left", "No regular picks yet")); // "0 of 0" would look like none left
@@ -566,15 +614,35 @@ function playerCell(team, role, actual) {
     return button;
   });
   if (player.regular.length) picks.append(chipRow(chips(player.regular)));
-  if (player.occasional.length) {
-    const most = options.regular_min_games - 1;
-    picks.append(el("p", "group-label", `Played 1–${most} times`),
+  // Roles without focus, and every role on a phone, fold the champions played only once or twice.
+  const quiet = !state.focus.has(role);
+  const slot = `${team.id}:${role}`;
+  const open = state.open.has(slot);
+  const lower = role === "Mid" || role === "Support"; // the lower lane of each linked pair
+  const pairs = lower ? pairList(team, role, actual) : null;
+  const occasional = player.occasional.length;
+  const label = `played 1–${options.regular_min_games - 1} times`;
+  const folded = [];
+  if (occasional && (quiet || narrow.matches)) folded.push(`${occasional} ${label}`);
+  if (pairs && quiet) folded.push("pairs");
+  if (folded.length) {
+    const more = el("button", "more", `${open ? "Hide" : "+"} ${folded.join(", ")}`);
+    more.type = "button";
+    more.dataset.key = `more:${slot}`;
+    more.setAttribute("aria-expanded", open);
+    more.setAttribute("aria-label", `${open ? "Hide" : "Show"} ${player.name}: ${folded.join(", ")}`);
+    more.addEventListener("click", () => {
+      if (!state.open.delete(slot)) state.open.add(slot);
+      render();
+    });
+    if (!player.regular.length) picks.append(chipRow([]));
+    picks.querySelector(".chips").append(more);
+  }
+  if (occasional && (open || !(quiet || narrow.matches))) {
+    picks.append(el("p", "group-label", label[0].toUpperCase() + label.slice(1)),
       chipRow(chips(player.occasional), "chips occasional"));
   }
-  if (role === "Mid" || role === "Support") { // the lower lane of each linked pair
-    const pairs = pairList(team, role, actual);
-    if (pairs) picks.append(pairs);
-  }
+  if (pairs && (open || !quiet)) picks.append(pairs);
   return cell;
 }
 
@@ -586,16 +654,19 @@ function render() {
   renderReveal();
   renderPresets();
 
+  $("hint").textContent = `Regular pick: ${options.regular_min_games}+ games. Click a champion to compare banning it with letting it be picked.`;
   const period = view.before ? `before ${fullDayText(view.before)}` : "in the full 2026 season";
   $("rules").textContent = `Regular picks: ${options.regular_min_games} or more LCS 2026 games for this team ${period}. `
-    + "Numbers show games played. Click a champion to compare banning it with letting it be picked.";
+    + "The number next to a champion is games played. "
+    + (state.banned.size ? "Next to a role, → is what is left after this game’s bans. " : "")
+    + "Play through only changes which roles stand out, not the counts.";
   const status = el("div", "bar-status");
   if (isEdited()) {
     const button = el("button", "", "Restore");
     button.type = "button";
     button.setAttribute("aria-label", "Restore actual picks");
     button.addEventListener("click", restoreActual);
-    status.append(el("span", "edited", "Edited"), button);
+    status.append(button);
   }
   $("team-heads").replaceChildren(status, ...view.teams.map((team) => {
     // Stays in view while scrolling, so all ten counts can be read at once.
@@ -607,7 +678,11 @@ function render() {
       item.append(el("b", "", player?.regular.length ? `${regularLeft(player, actual)}/${player.regular.length}` : "–"));
       if (state.banned.size && player?.regular.length) {
         const after = leftAfterBans(player, actual);
-        if (after !== regularLeft(player, actual)) item.append(el("small", "", ` ${after} after bans`));
+        if (after !== regularLeft(player, actual)) {
+          const left = el("small", "", ` → ${after}`);
+          left.title = `${after} left after bans`;
+          item.append(left);
+        }
       }
       if (!state.focus.has(role)) item.classList.add("quiet");
       counts.append(item);
@@ -730,7 +805,7 @@ function openPanel(champion, owner) {
         : "Marked as picked by you. Neither team can pick it again this series."),
       action("Mark as available", () => toggleUsed(champion)));
   } else {
-    const last = state.mode === "played" && state.game === view.detail.best_of;
+    const last = state.mode === "played" ? state.game === view.detail.best_of : state.customGame === state.bestOf;
     const regular = view.teams.some((team) => ROLES.some((role) =>
       playerFor(team, role)?.regular.some((c) => c.name === champion)));
     const full = !banned && state.banned.size >= BANS_PER_GAME;
@@ -740,7 +815,7 @@ function openPanel(champion, owner) {
       el("h4", "", "This game"),
       effectCell("Neither team can use it.", effectLines(champion, actual, { withBans: true, removed: true })),
       effectCell("One team plays it."),
-      el("h4", "", state.mode === "played" ? "Later games" : "Later games, if any"));
+      el("h4", "", "Later games"));
     if (last) {
       table.append(el("p", "span", "This is the last game, so nothing carries over."));
     } else {
@@ -919,6 +994,8 @@ async function start() {
   state.focus = new Set(options.focus_roles);
   const at = new URLSearchParams(location.search).get("at"); // a link to one player, from the track record
   restoreFromAddress();
+  if (at) state.open.add(at);
+  narrow.addEventListener("change", () => { if (view) render(); });
   await refresh();
   const cell = at && document.querySelector(`[data-cell="${CSS.escape(at)}"]`);
   if (cell) {

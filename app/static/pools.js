@@ -1,4 +1,4 @@
-const SMALL_SAMPLE = 10; // fewer games than this gets a warning
+const SMALL_SAMPLE = 30; // same limit as SMALL_SAMPLE_GAMES in app/planner.py
 
 const teamSelect = document.getElementById("team");
 const summary = document.getElementById("summary");

@@ -42,6 +42,14 @@
         <select id="right"></select>
       </div>
       <div class="field" data-mode="custom" hidden>
+        <span class="label" id="length-label">Series length</span>
+        <div class="segments" id="length" role="group" aria-labelledby="length-label"></div>
+      </div>
+      <div class="field" data-mode="custom" hidden>
+        <span class="label" id="custom-game-label">Before game</span>
+        <div class="segments" id="custom-game" role="group" aria-labelledby="custom-game-label"></div>
+      </div>
+      <div class="field" data-mode="custom" hidden>
         <label for="before">Only matches before (day not included)</label>
         <div class="date-row">
           <input type="date" id="before" aria-describedby="date-error">
@@ -54,42 +62,38 @@
   <main>
     <p id="message" role="alert"></p>
     <div id="view" hidden>
-      <section id="used" aria-labelledby="used-title">
-        <div class="used-head">
-          <h2 id="used-title" role="status" tabindex="-1"></h2>
-          <span id="edited" class="edited" hidden>Edited</span>
-          <button type="button" id="restore" hidden>Restore actual picks</button>
-          <div class="add">
-            <label for="add">Find a champion</label>
-            <input id="add" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name"
-                   role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
-            <ul id="suggestions" role="listbox" aria-label="Champions" hidden></ul>
-          </div>
+      <div id="toolbar">
+        <div id="presets">
+          <span id="presets-label">Play through</span>
+          <div class="segments" role="group" aria-labelledby="presets-label"></div>
         </div>
-        <div id="used-list"></div>
-      </section>
-      <section id="bans" aria-labelledby="bans-title">
-        <div class="used-head">
-          <h2 id="bans-title"></h2>
-          <button type="button" id="load-bans">Load actual bans</button>
-          <button type="button" id="clear-bans">Clear bans</button>
+        <button type="button" id="load-bans">Load actual bans</button>
+        <button type="button" id="clear-bans">Clear bans</button>
+        <div id="reveal" hidden>
+          <button type="button" id="show-picks"></button>
+          <p id="reveal-summary" role="status"></p>
         </div>
-        <p id="ban-note" role="status"></p>
-        <div id="ban-list"></div>
-      </section>
-      <section id="reveal" hidden>
-        <button type="button" id="show-picks"></button>
-        <p id="reveal-summary" role="status"></p>
-        <p id="reveal-few"></p>
-      </section>
-      <div id="presets">
-        <span id="presets-label">Play through</span>
-        <div class="segments" role="group" aria-labelledby="presets-label"></div>
-        <span id="presets-help"></span>
+        <div class="add">
+          <label for="add">Find a champion</label>
+          <input id="add" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name"
+                 role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+          <ul id="suggestions" role="listbox" aria-label="Champions" hidden></ul>
+        </div>
       </div>
-      <p id="rules"></p>
+      <div id="titles">
+        <h2 id="used-title" role="status" tabindex="-1"></h2>
+        <span id="edited" class="edited" hidden>Edited</span>
+        <button type="button" id="restore" hidden>Restore actual picks</button>
+        <h2 id="bans-title" role="status"></h2>
+        <p id="hint"></p>
+      </div>
+      <p id="ban-note" role="status"></p>
       <div id="team-heads"></div>
+      <div id="used-list" role="group" aria-labelledby="used-title"></div>
+      <div id="ban-list" role="group" aria-labelledby="bans-title"></div>
       <div id="lanes"></div>
+      <p id="reveal-few"></p>
+      <p id="rules"></p>
     </div>
     <div id="panel" popover role="dialog" aria-labelledby="panel-title"></div>
   </main>

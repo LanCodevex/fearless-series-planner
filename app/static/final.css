@@ -1,8 +1,7 @@
 /* Worlds final page. Shared basics are in style.css. */
-#lead { margin: 10px 0 0; font-size: 18px; max-width: 75ch; }
+#lead { margin: 10px 0 0; font-size: 18px; max-width: 100ch; }
 #message { color: var(--warn); }
 #message:empty { display: none; }
-h1 { max-width: 32em; }
 #top-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 22px; }
 #stories { display: flex; flex-wrap: wrap; gap: 8px; }
 #stories button { font-weight: 600; }
@@ -39,6 +38,8 @@ h1 { max-width: 32em; }
 .champion.pick { font-weight: 600; }
 .champion.ban { height: 28px; border: 1px solid #e3b9b7; font-size: 14px; color: #8f2320; }
 .champion[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+#go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+#go p { margin: 0; color: var(--muted); }
 #next { padding: 9px 18px; border-radius: 4px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
 footer a { color: var(--accent); }
 
