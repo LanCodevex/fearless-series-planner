@@ -21,7 +21,7 @@ DATA_DIR = Path(
     os.environ.get("STL_DATA_DIR") or PROJECT_DIR.parent / "stl-hackathon-2026-grid-starter"
 )
 CACHE_FILE = PROJECT_DIR / "cache" / "lcs2026_games.json"
-CACHE_VERSION = 3  # 改了计算方法或缓存格式就加 1，旧缓存会自动重算
+CACHE_VERSION = 4  # 改了计算方法或缓存格式就加 1，旧缓存会自动重算
 
 LANE_START, LANE_END = 150, 600  # 游戏时间（秒）
 # 比赛日按美国西海岸时间算；用 UTC 的话，一个晚上的系列赛会被拆成两天。
@@ -95,6 +95,7 @@ def process_series(series, valid_games):
             "start": series["scheduled_start"],
             "date": start.astimezone(LEAGUE_TZ).date().isoformat(),
             "best_of": best_of,
+            "winner": meta["winner_team_id"],
         }
         game = final_games.get(game_id)
         if game is None:

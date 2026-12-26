@@ -27,7 +27,9 @@ function playerBlock(player) {
   const body = table.createTBody();
   for (const champion of player.champions) {
     const row = body.insertRow();
-    row.insertCell().textContent = champion.name;
+    const name = el("div", "with-portrait");
+    name.append(portrait(champion.name), el("span", "", champion.name));
+    row.insertCell().append(name);
     row.insertCell().textContent = champion.games;
     row.insertCell().textContent = percentText(champion.share);
   }
@@ -90,7 +92,7 @@ const dateFilter = createDateFilter(refresh);
 
 async function start() {
   try {
-    const { teams } = await getJson("/api/teams");
+    const [{ teams }] = await Promise.all([getJson("/api/teams"), loadPortraits()]);
     for (const team of teams) teamSelect.append(new Option(team.name, team.id));
     const saved = new URLSearchParams(location.search);
     if (teams.some((t) => t.id === saved.get("team"))) teamSelect.value = saved.get("team");

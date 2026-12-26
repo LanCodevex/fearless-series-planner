@@ -8,12 +8,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav aria-label="Pages">
-    <a href="./">Series planner</a>
-    <a href="pools.html" aria-current="page">Champion pools</a>
-    <a href="track.html">Track record</a>
-    <a href="final.html">Worlds final</a>
-  </nav>
+  <div id="top">
+    <a class="brand" href="./">Fearless series planner</a>
+    <nav aria-label="Pages">
+      <a href="./">Series planner</a>
+      <a href="pools.html" aria-current="page">Champion pools</a>
+      <a href="track.html">Track record</a>
+      <a href="final.html">Worlds final</a>
+    </nav>
+  </div>
   <header>
     <h1>LCS 2026 champion pools</h1>
     <form id="filters">
@@ -40,6 +43,7 @@
     <p>Positions are worked out from in-game farming and early-game map location, because the match data does not list them.
        Match data: GRID.</p>
     <p>Games and shares count only a player’s LCS 2026 games for the selected team. The player who appeared most recently is listed first.</p>
+    <p>This project isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </footer>
   <script src="common.js"></script>
   <script src="pools.js"></script>

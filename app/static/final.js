@@ -4,6 +4,8 @@ let selected;
 
 const teamName = (id) => final.teams.find((t) => t.id === id).name;
 
+const sideOf = (team) => (team === final.teams[0] ? "one" : "two");
+
 // What happened to a champion in each game: banned, picked, gone (picked earlier) or open.
 function steps(champion) {
   let gone = false;
@@ -13,7 +15,7 @@ function steps(champion) {
       const at = game.picks[team.id].indexOf(champion);
       if (at >= 0) {
         gone = true;
-        return { state: "picked", text: `Picked by ${team.name}`, detail: `${team.players[at]}, ${final.roles[at].toLowerCase()}` };
+        return { state: `picked ${sideOf(team)}`, text: `Picked by ${team.name}`, detail: `${team.players[at]}, ${final.roles[at].toLowerCase()}` };
       }
       if (game.bans[team.id].includes(champion)) return { state: "banned", text: `Banned by ${team.name}` };
     }
@@ -25,7 +27,7 @@ function bannedThenPicked() {
   const names = new Set(final.games.flatMap((g) => Object.values(g.picks).flat()));
   return [...names].filter((name) => {
     const states = steps(name).map((s) => s.state);
-    return states.includes("banned") && states.indexOf("banned") < states.indexOf("picked");
+    return states.includes("banned") && states.indexOf("banned") < states.findIndex((s) => s.startsWith("picked"));
   });
 }
 
@@ -39,7 +41,8 @@ function select(champion) {
 }
 
 function championButton(champion, kind, key) {
-  const button = el("button", `champion ${kind}`, champion);
+  const button = el("button", `champion ${kind}`);
+  button.append(portrait(champion), el("span", "name", champion));
   button.type = "button";
   button.dataset.key = `${key}:${champion}`;
   button.setAttribute("aria-pressed", champion === selected);
@@ -54,7 +57,7 @@ function gameColumn(game, i) {
   column.setAttribute("aria-labelledby", title.id);
   column.append(title, el("p", "result", `${teamName(game.winner)} won. ${teamName(game.first_pick)} had first pick.`));
   for (const team of final.teams) {
-    const block = el("div", "team");
+    const block = el("div", `team ${sideOf(team)}`);
     block.append(el("h4", "", team.name));
     const picks = el("ul", "picks");
     game.picks[team.id].forEach((champion, at) => {
@@ -84,7 +87,7 @@ function render() {
     button.addEventListener("click", () => select(s.champion));
     return button;
   }));
-  $("path-title").textContent = `${selected} in this series`;
+  $("path-title").replaceChildren(portrait(selected), `${selected} in this series`);
   $("steps").replaceChildren(...steps(selected).map(({ state, text, detail }, i) => {
     const item = el("li", state);
     item.append(el("small", "", `Game ${i + 1}`), el("strong", "", text));
@@ -99,7 +102,7 @@ function render() {
 
 async function start() {
   try {
-    final = await getJson("worlds-final.json");
+    [final] = await Promise.all([getJson("worlds-final.json"), loadPortraits()]);
   } catch (error) {
     console.error(error);
     $("message").textContent = LOAD_ERROR;

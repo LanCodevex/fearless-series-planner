@@ -24,10 +24,10 @@ const state = {
   reveal: false, // show what was really picked in the chosen game
   otherBans: new Map(), // the bans of the mode that is not shown
   focus: new Set(), // roles that stand out
+  selected: null, // the champion in the panel at the bottom
   open: new Set(), // "teamId:role" of the players whose folded champions are shown
 };
 
-const narrow = matchMedia("(max-width: 800px)"); // same width as in planner.css
 const GAMES_PER_SERIES = [3, 5];
 
 const teamName = (id) => options.teams.find((t) => t.id === id).name;
@@ -186,7 +186,7 @@ function restoreFromAddress() {
   const [left, right] = [query.get("left"), query.get("right")];
   const valid = knownTeam(left) && knownTeam(right) && left !== right;
   [state.left, state.right] = valid ? [left, right] : series.teams.map((t) => t.id);
-  if (!valid) $("message").textContent = "The teams in the link were not found. Showing two other teams instead.";
+  if (!valid && (left || right)) $("message").textContent = "The teams in the link were not found. Showing two other teams instead.";
   state.used = champions("used");
   const bestOf = Number(query.get("bo"));
   if (GAMES_PER_SERIES.includes(bestOf)) state.bestOf = bestOf;
@@ -217,7 +217,7 @@ async function refresh() {
   const request = ++latestRequest;
   saveToAddress();
   renderSetup();
-  closePanel();
+  state.selected = null;
   $("view").inert = true; // what is on screen no longer matches the choice above
   try {
     let teams, detail = null, before;
@@ -230,10 +230,10 @@ async function refresh() {
       before = dateFilter.value;
     }
     const query = before ? `?before=${before}` : "";
-    const [roles, pairs] = await Promise.all(["", "/pairs"].map((part) =>
+    const [roles, pairs, bans] = await Promise.all(["", "/pairs", "/bans"].map((part) =>
       Promise.all(teams.map((t) => load(`/api/planner/teams/${t.id}${part}${query}`)))));
     if (request !== latestRequest) return; // a newer choice was made meanwhile
-    view = { teams: teams.map((t, i) => ({ ...t, roles: roles[i], pairs: pairs[i] })), detail, before };
+    view = { teams: teams.map((t, i) => ({ ...t, roles: roles[i], pairs: pairs[i], bansAgainst: bans[i] })), detail, before };
     dropEmptyEdits();
     saveToAddress();
     render();
@@ -323,80 +323,105 @@ function renderSetup() {
   }
 }
 
-// A champion button. `key` finds the same button again after redrawing.
-function chip(champion, key, actual, { games, inUsedList = false, inBanList = false } = {}) {
+/* ---------- Champion buttons ---------- */
+
+// The two teams keep their own color on the whole page.
+const side = (team) => (view.teams[0].id === team.id ? "one" : "two");
+
+// Not played for some months before this series, or before the last match day on record.
+function isStale(last) {
+  const limit = new Date(view.before || options.series[0].date); // a plain date is read as UTC
+  limit.setUTCMonth(limit.getUTCMonth() - options.stale_months);
+  return new Date(last) < limit;
+}
+
+// `key` finds the same button again after redrawing. A small button shows only the portrait.
+function chip(champion, key, actual, { games, last, label, small = false, bannedBy } = {}) {
   const used = isUsed(champion, actual);
   const pick = actual.get(champion);
   const banned = isBanned(champion);
-  const button = el("button", `chip ${used ? "used" : banned ? "banned" : "available"}`);
+  const status = used ? (pick ? `used in game ${pick.game} by ${pick.team.name}` : "marked as picked by you")
+    : banned ? `banned this game${bannedBy ? ` by ${bannedBy}` : ""}` : "available";
+  const button = el("button", `champ ${small ? "small" : "large"} ${used ? "used" : banned ? "banned" : "available"}`);
   button.type = "button";
   button.dataset.key = `${key}:${champion}`;
-  if (inUsedList && used) button.classList.remove("used");
-  button.append(el("span", "name", champion));
+  button.dataset.champion = champion;
+  button.append(portrait(champion), el("span", "name", champion));
   if (games) button.append(el("b", "", games));
-
-  const usedIn = pick ? `used in game ${pick.game} by ${pick.team.name}` : "marked as picked by you";
-  if (used && !inUsedList) button.append(el("small", "", pick ? `G${pick.game}` : "Used"));
-  if (inUsedList && !used && !banned) button.append(el("small", "", "not used"));
-  if (banned && !inBanList) button.append(el("small", "", "Ban"));
-
-  const status = used ? usedIn : banned ? "banned this game" : "available";
-  button.setAttribute("aria-haspopup", "dialog");
-  button.setAttribute("aria-label", [champion, games && gamesText(games), status].filter(Boolean).join(", "));
-  button.title = `${status[0].toUpperCase()}${status.slice(1)}`;
-  connectPanel(button, () => champion);
+  if (last) button.append(el("small", isStale(last) ? "last stale" : "last", dayText(last)));
+  if (state.selected === champion) button.classList.add("selected");
+  button.setAttribute("aria-label", [champion, label || (games && gamesText(games)), last && `last played ${dayText(last)}`, last && isStale(last) && `over ${options.stale_months} months ago`, status].filter(Boolean).join(", "));
+  button.title = `${champion}: ${status}`;
+  button.addEventListener("click", () => select(champion, button.dataset.key));
   return button;
 }
 
-function chipRow(chips, className = "chips") {
-  const row = el("div", className);
+function chipRow(chips, className = "") {
+  const row = el("div", `chips ${className}`);
   row.append(...chips);
   return row;
 }
 
-function renderUsed(actual) {
+/* ---------- The strip: what is gone, game by game ---------- */
+
+function renderStrip(actual) {
   const count = [...actual.keys()].filter((c) => !state.removed.has(c)).length
     + (state.mode === "played" ? [...state.added].filter((c) => !actual.has(c)).length : state.used.size);
   const marked = state.mode === "played" ? state.added.size : 0;
   const champions = (n) => `${n} ${n === 1 ? "champion" : "champions"}`;
   $("used-title").textContent = state.mode === "custom" ? customTitle(count)
     : `${champions(count - marked)} used before game ${state.game}${marked ? `, plus ${marked} marked by you` : ""}`;
+  $("edited").hidden = $("restore").hidden = !isEdited();
 
-  const edited = isEdited();
-  $("edited").hidden = !edited;
-  $("restore").hidden = !edited;
-
-  const rows = [];
-  const addRow = (label, ...cells) => {
-    const row = el("div", "used-row");
-    row.append(el("span", "", label), ...cells);
-    rows.push(row);
+  const group = (title, note, ...rows) => {
+    const box = el("section", "group");
+    const head = el("h2", "", title);
+    head.append(el("small", "", note));
+    const content = el("div", "fives");
+    content.append(...rows);
+    box.append(head, content);
+    return box;
   };
+  const five = (team, chips) => {
+    const row = chipRow(chips, `five ${team ? side(team) : ""}`);
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", team ? team.name : "Added by you");
+    const box = el("div", `five-box ${team ? side(team) : ""}`);
+    const names = el("p", "names");
+    if (team) names.append(el("strong", "", team.name), " ");
+    names.append(el("span", "", chips.map((c) => c.dataset.champion).join(", ")));
+    box.append(row, names);
+    return box;
+  };
+
+  const groups = [];
   if (state.mode === "played") {
     for (const game of view.detail.games.filter((g) => g.number < state.game)) {
-      addRow(`Game ${game.number}`, ...view.teams.map((team) => {
-        const cell = chipRow(ROLES.map((role) =>
-          chip(game.lineups[team.id][role].champion, "list", actual, { inUsedList: true })));
-        cell.prepend(el("span", "stacked-team", team.name)); // only shown on narrow screens
-        cell.setAttribute("role", "group");
-        cell.setAttribute("aria-label", `Game ${game.number}, ${team.name}`);
-        return cell;
-      }));
+      groups.push(group(`Game ${game.number}`, "gone for the series", ...view.teams.map((team) =>
+        five(team, ROLES.map((role) => chip(game.lineups[team.id][role].champion, "list", actual, { small: true }))))));
     }
   }
   const own = state.mode === "played" ? state.added : state.used;
   if (own.size) {
-    addRow(state.mode === "played" ? "Added" : "Used",
-      chipRow([...own].map((c) => chip(c, "list", actual, { inUsedList: true })), "chips wide"));
+    groups.push(group(state.mode === "played" ? "Added by you" : "Used", "gone for the series",
+      five(null, [...own].map((c) => chip(c, "list", actual, { small: true })))));
   }
-  $("used-list").replaceChildren(...rows);
+
+  const banChips = (teamId, bannedBy) => [...state.banned].filter(([, team]) => team === teamId)
+    .map(([c]) => chip(c, "bans", actual, { small: true, bannedBy }));
+  const rows = view.teams.map((team) => [team, banChips(team.id, team.name)]).concat([[null, banChips("")]])
+    .filter(([, chips]) => chips.length).map(([team, chips]) => five(team, chips));
+  const game = state.mode === "played" ? state.game : state.customGame;
+  groups.push(rows.length ? group(`Game ${game} bans`, `this game only, ${state.banned.size} of ${BANS_PER_GAME}`, ...rows)
+    : group(`Game ${game} bans`, "this game only", el("p", "none-yet", "None set. Click a champion below to ban it.")));
+  $("strip").replaceChildren(...groups);
+  $("strip").style.setProperty("--groups", groups.length);
 }
 
-function renderBans(actual) {
-  const count = state.banned.size;
-  $("bans-title").textContent = count ? `${count} of ${BANS_PER_GAME} bans this game` : "No bans set for this game";
+function renderBanButtons(actual) {
   const real = state.mode === "played" ? actualBans() : [];
   const skipped = real.filter((b) => isUsed(b.champion, actual)).map((b) => b.champion);
+  const count = state.banned.size;
   const same = real.length - skipped.length === count
     && real.every((b) => skipped.includes(b.champion) || state.banned.get(b.champion) === b.team_id);
   $("load-bans").hidden = state.mode !== "played" || same;
@@ -404,30 +429,11 @@ function renderBans(actual) {
   $("ban-note").textContent = same && skipped.length
     ? `Not loaded because you marked it as picked: ${skipped.join(", ")}` : "";
   $("clear-bans").hidden = !count;
-
-  const chips = (teamId) => [...state.banned].filter(([, team]) => team === teamId)
-    .map(([c]) => chip(c, "bans", actual, { inBanList: true }));
-  const rows = [];
-  const addRow = (label, ...cells) => {
-    const row = el("div", "used-row");
-    row.append(el("span", "", label), ...cells);
-    rows.push(row);
-  };
-  if ([...state.banned.values()].some(Boolean)) {
-    addRow("Banned by", ...view.teams.map((team) => {
-      const cell = chipRow(chips(team.id));
-      cell.prepend(el("span", "stacked-team", team.name));
-      cell.setAttribute("role", "group");
-      cell.setAttribute("aria-label", `Banned by ${team.name}`);
-      return cell;
-    }));
-  }
-  const own = chips("");
-  if (own.length) addRow("Added bans", chipRow(own, "chips wide"));
-  $("ban-list").replaceChildren(...rows);
 }
 
-// Every hand-picked pair for these two roles whose champions these two players have both played.
+/* ---------- Pairs ---------- */
+
+// Every hand-picked pair for these two roles that these two players have played together.
 function pairList(team, role, actual) {
   const items = [];
   const closed = [];
@@ -440,17 +446,18 @@ function pairList(team, role, actual) {
     });
     for (const a of first) {
       for (const b of second) {
+        const together = team.pairs.find((p) => p.champions[0] === a.name && p.champions[1] === b.name
+          && p.players[0] === a.player.player_id && p.players[1] === b.player.player_id)?.games || 0;
+        if (!together) continue; // only pairs these two players have really played
         const why = [a, b].flatMap(({ name }) =>
           (isUsed(name, actual) ? [`${name} used`] : isBanned(name) ? [`${name} banned`] : []));
         if (why.length) {
           closed.push(`${a.name} + ${b.name} (${why.join(", ")})`);
           continue;
         }
-        const together = team.pairs.find((p) => p.champions[0] === a.name && p.champions[1] === b.name
-          && p.players[0] === a.player.player_id && p.players[1] === b.player.player_id)?.games || 0;
         const item = el("li");
-        item.append(el("strong", "", `${a.name} + ${b.name}`),
-          el("span", "", together ? `played together ${together === 1 ? "once" : `${together} times`}` : "never played together"),
+        item.append(portrait(a.name), portrait(b.name), el("strong", "", `${a.name} + ${b.name}`),
+          el("span", "", `played together ${together === 1 ? "once" : `${together} times`}`),
           el("small", "", `${a.player.name} ${gamesOn(a.player, a.name)}, ${b.player.name} ${gamesOn(b.player, b.name)}`));
         items.push(item);
       }
@@ -459,20 +466,48 @@ function pairList(team, role, actual) {
   if (!items.length && !closed.length) return null;
   const box = el("div", "pairs");
   const partner = options.linked_roles.find((pair) => pair.includes(role)).find((r) => r !== role);
-  box.append(el("p", "group-label", `Pairs still open with ${partner}${items.length ? "" : ": none"}`));
-  if (items.length) {
-    const list = el("ul");
-    list.append(...items);
-    box.append(list);
-  }
+  box.append(el("h3", "", `${partner} and ${role}`));
+  const list = el("ul");
+  list.append(...items);
+  box.append(items.length ? list : el("p", "closed", "None still open"));
   if (closed.length) box.append(el("p", "closed", `Closed: ${closed.join("; ")}`));
   return box;
 }
 
-function gamesOn(player, champion) {
-  if (!player) return 0;
-  return [...player.regular, ...player.occasional].find((c) => c.name === champion)?.games || 0;
+function renderPairs(actual) {
+  const columns = view.teams.map((team) => {
+    const column = el("div", side(team));
+    column.append(el("h4", "", team.name));
+    const lists = ["Mid", "Support"].map((role) => pairList(team, role, actual)).filter(Boolean);
+    column.append(...(lists.length ? lists : [el("p", "closed", "These players have not played any pair from the list together")]));
+    return column;
+  });
+  $("pair-list").replaceChildren(...columns);
 }
+
+// What opponents have banned most in this team's games.
+const BANS_SHOWN = 8;
+function renderBansAgainst(actual) {
+  $("bans-against").replaceChildren(...view.teams.map((team) => {
+    const { games, champions } = team.bansAgainst;
+    const card = el("div", side(team));
+    card.append(el("h4", "", team.name));
+    if (!champions.length) {
+      card.append(el("p", "closed", "No games before this date"));
+      return card;
+    }
+    card.append(el("p", "closed", `Games with the ban, out of ${games}, whoever was playing for the team`),
+      chipRow(champions.slice(0, BANS_SHOWN).map((c) => chip(c.name, `against-${team.id}`, actual,
+        { games: c.games, label: `banned by opponents in ${c.games} of ${games} games` }))));
+    return card;
+  }));
+}
+
+function recordOf(player, champion) {
+  return player && [...player.regular, ...player.occasional].find((c) => c.name === champion);
+}
+
+const gamesOn = (player, champion) => recordOf(player, champion)?.games || 0;
 
 // One click sets the focus for a team that plays through top side or through bot lane.
 function renderPresets() {
@@ -542,159 +577,164 @@ function playerFor(team, role) {
   return players.find((p) => p.player_id === state.lineup[`${team.id}:${role}`]) || players[0];
 }
 
-const regularLeft = (player, actual) =>
-  player.regular.filter((c) => !isUsed(c.name, actual)).length;
+/* ---------- The board: one line per player ---------- */
 
-const leftAfterBans = (player, actual) =>
-  player.regular.filter((c) => !isUsed(c.name, actual) && !isBanned(c.name)).length;
-
-function playerCell(team, role, actual) {
-  const cell = el("section", "player-cell");
-  cell.dataset.cell = `${team.id}:${role}`;
-  const player = playerFor(team, role);
-  const facts = el("div", "facts");
-  const picks = el("div");
-  cell.append(facts, picks);
-  facts.append(el("p", "team", team.name));
-  if (!player) {
-    cell.setAttribute("aria-label", `${team.name} ${role}`);
-    facts.append(el("p", "none-yet", "No games before this date"));
-    return cell;
+// The ways a champion can be gone, oldest first. Each is a step down in the pool and a column.
+function lossStages(actual) {
+  const stages = [];
+  if (state.mode === "played") {
+    for (let n = 1; n < state.game; n += 1) {
+      stages.push({ label: `Game ${n}`, after: `after game ${n}`, has: (c) => isUsed(c, actual) && actual.get(c)?.game === n });
+    }
   }
-  cell.setAttribute("aria-label", `${team.name} ${role}: ${player.name}`);
+  if (state.mode === "played" ? state.added.size : state.used.size) {
+    const label = state.mode === "played" ? "Added" : "Used";
+    stages.push({ label, after: `after ${label.toLowerCase()} picks`, has: (c) => isUsed(c, actual) && !actual.has(c) });
+  }
+  if (state.banned.size) {
+    stages.push({ label: "Banned now", after: "after this game’s bans", ban: true, has: (c) => !isUsed(c, actual) && isBanned(c) });
+  }
+  return stages;
+}
+
+function drainChart(player, stages, tallest) {
+  let left = player.regular.length;
+  const steps = [left, ...stages.map((stage) => (left -= player.regular.filter((c) => stage.has(c.name)).length))];
+  const box = el("div", "drain");
+  const bars = el("div", "bars");
+  bars.setAttribute("role", "img");
+  bars.setAttribute("aria-label", `Regular picks left: ${steps.map((n, i) => `${n} ${i ? stages[i - 1].after : "at the start"}`).join(", ")}`);
+  steps.forEach((n, i) => {
+    const bar = el("i", "", n);
+    bar.style.setProperty("--part", n / tallest);
+    bar.title = `${n} ${i ? stages[i - 1].after : "at the start"}`;
+    bars.append(bar);
+  });
+  const now = el("strong", "now", left);
+  now.append(el("small", "", ` of ${steps[0]}`));
+  box.append(bars, now);
+  return box;
+}
+
+function playerRow(team, role, actual, stages, tallest) {
+  const row = el("section", `player-row ${side(team)}`);
+  const slot = `${team.id}:${role}`;
+  row.dataset.cell = slot;
+  const player = playerFor(team, role);
+  const who = el("div", "who");
+  row.append(who);
+  if (!player) {
+    row.setAttribute("aria-label", `${team.name} ${role}`);
+    who.append(el("p", "record", "No games before this date"));
+    return row;
+  }
+  row.setAttribute("aria-label", `${team.name} ${role}: ${player.name}`);
 
   if (state.mode === "custom" && team.roles[role].length > 1) {
-    const select = el("select");
-    select.setAttribute("aria-label", `${team.name} ${role} player`);
-    select.dataset.key = `player:${team.id}:${role}`;
-    for (const p of team.roles[role]) select.append(new Option(p.name, p.player_id));
-    select.value = player.player_id;
-    select.addEventListener("change", () => {
-      state.lineup[`${team.id}:${role}`] = select.value;
+    const choice = el("select");
+    choice.setAttribute("aria-label", `${team.name} ${role} player`);
+    choice.dataset.key = `player:${slot}`;
+    for (const p of team.roles[role]) choice.append(new Option(p.name, p.player_id));
+    choice.value = player.player_id;
+    choice.addEventListener("change", () => {
+      state.lineup[slot] = choice.value;
       saveToAddress();
       render();
     });
-    facts.append(select);
+    who.append(choice);
   } else {
-    facts.append(el("h4", "", player.name));
+    who.append(el("h4", "", player.name));
   }
-
   const few = player.games < options.small_sample_games;
-  facts.append(el("p", `record${few ? " few" : ""}`,
-    player.games === 0 ? "No games on record"
-      : `${few ? "Only " : ""}${gamesText(player.games)} on record`));
+  who.append(el("p", `record${few ? " few" : ""}`,
+    player.games === 0 ? "no games on record" : `${few ? "only " : ""}${gamesText(player.games)}`));
 
-  if (player.regular.length) {
-    const count = el("p", "left", "Regular picks left: ");
-    count.append(el("strong", "", `${regularLeft(player, actual)} of ${player.regular.length}`));
-    facts.append(count);
-    if (state.banned.size) {
-      const after = leftAfterBans(player, actual);
-      const same = after === regularLeft(player, actual);
-      // A quiet role stays short: the line is left out when the bans change nothing.
-      if (!same || state.focus.has(role)) facts.append(el("p", `after-bans${same ? " same" : ""}`, `${after} left after bans`));
-    }
-  } else {
-    facts.append(el("p", "left", "No regular picks yet")); // "0 of 0" would look like none left
-  }
+  row.append(player.regular.length ? drainChart(player, stages, tallest) : el("p", "drain none-yet", "No regular picks yet"));
 
   const real = realPick(team, role);
   if (real) {
-    const line = el("p", `real ${real.kind}`, "Picked ");
-    line.append(el("strong", "", real.champion), el("span", "", KIND_TEXT[real.kind]()));
-    facts.append(line);
+    const picked = el("div", `real ${real.kind}`);
+    const text = el("p");
+    text.append(el("span", "word", "Picked "), el("strong", "", real.champion), el("span", "", KIND_TEXT[real.kind]()));
+    picked.append(portrait(real.champion), text);
+    row.append(picked);
   }
 
-  const chips = (list) => list.map((c) => {
-    const button = chip(c.name, `${team.id}:${role}`, actual, { games: c.games });
+  const isOpen = (c) => !isUsed(c.name, actual) && !isBanned(c.name);
+  const chips = (list, small) => list.map((c) => {
+    const button = chip(c.name, slot, actual, { games: small ? 0 : c.games, last: small ? null : c.last, small });
     if (c.name === real?.champion) {
       button.classList.add("picked");
       button.setAttribute("aria-label", `${button.getAttribute("aria-label")}, picked in this game`);
     }
     return button;
   });
-  if (player.regular.length) picks.append(chipRow(chips(player.regular)));
-  // Roles without focus, and every role on a phone, fold the champions played only once or twice.
-  const quiet = !state.focus.has(role);
-  const slot = `${team.id}:${role}`;
-  const open = state.open.has(slot);
-  const lower = role === "Mid" || role === "Support"; // the lower lane of each linked pair
-  const pairs = lower ? pairList(team, role, actual) : null;
-  const occasional = player.occasional.length;
-  const label = `played 1–${options.regular_min_games - 1} times`;
-  const folded = [];
-  if (occasional && (quiet || narrow.matches)) folded.push(`${occasional} ${label}`);
-  if (pairs && quiet) folded.push("pairs");
-  if (folded.length) {
-    const more = el("button", "more", `${open ? "Hide" : "+"} ${folded.join(", ")}`);
+  const open = el("div", "open");
+  const openRegular = player.regular.filter(isOpen);
+  const openOccasional = player.occasional.filter(isOpen);
+  const openChips = chipRow(chips(openRegular));
+  open.append(openChips);
+  if (player.occasional.length) {
+    const shown = state.open.has(slot);
+    const label = `played 1–${options.regular_min_games - 1} times`;
+    const count = openOccasional.length;
+    // No regular pick left is not an empty pool: name what is still open.
+    const named = !openRegular.length && count > 0 && !shown;
+    if (named) openChips.append(el("p", "group-label", `Still open, ${label}`), ...chips(openOccasional));
+    const more = el("button", "more", shown ? "Hide" : named ? "Show all" : count ? `+${count} ${label}` : `None open, ${label}`);
     more.type = "button";
     more.dataset.key = `more:${slot}`;
-    more.setAttribute("aria-expanded", open);
-    more.setAttribute("aria-label", `${open ? "Hide" : "Show"} ${player.name}: ${folded.join(", ")}`);
+    more.setAttribute("aria-expanded", shown);
+    more.setAttribute("aria-label", `${shown ? "Hide" : "Show"} champions ${player.name} ${label}, ${count} still open`);
     more.addEventListener("click", () => {
       if (!state.open.delete(slot)) state.open.add(slot);
       render();
     });
-    if (!player.regular.length) picks.append(chipRow([]));
-    picks.querySelector(".chips").append(more);
+    openChips.append(more);
+    if (shown) {
+      open.append(el("p", "group-label", `${label[0].toUpperCase()}${label.slice(1)}`), chipRow(chips(player.occasional), "occasional"));
+    }
   }
-  if (occasional && (open || !(quiet || narrow.matches))) {
-    picks.append(el("p", "group-label", label[0].toUpperCase() + label.slice(1)),
-      chipRow(chips(player.occasional), "chips occasional"));
+  row.append(open);
+
+  if (stages.length) {
+    const gone = el("div", "gone");
+    for (const stage of [...stages].reverse()) {
+      const lost = player.regular.filter((c) => stage.has(c.name));
+      const cell = chipRow(chips(lost, true), `lost${lost.length ? "" : " nothing"}`);
+      cell.prepend(el("small", "", stage.ban ? stage.label : /^Game/.test(stage.label) ? `Gone in ${stage.label}` : stage.label)); // only shown where the column titles are not
+      gone.append(cell);
+    }
+    row.append(gone);
   }
-  if (pairs && (open || !quiet)) picks.append(pairs);
-  return cell;
+  return row;
 }
 
-function render() {
-  const focusKey = document.activeElement?.dataset?.key;
-  const actual = actualPicks();
-  renderUsed(actual);
-  renderBans(actual);
-  renderReveal();
-  renderPresets();
+function renderBoard(actual) {
+  const stages = lossStages(actual);
+  const players = view.teams.flatMap((team) => ROLES.map((role) => playerFor(team, role)));
+  const tallest = Math.max(1, ...players.map((p) => p?.regular.length || 0));
+  const board = $("lanes");
+  board.style.setProperty("--stages", stages.length);
+  board.classList.toggle("revealed", state.reveal && state.mode === "played");
 
-  $("hint").textContent = `Regular pick: ${options.regular_min_games}+ games. Click a champion to compare banning it with letting it be picked.`;
-  const period = view.before ? `before ${fullDayText(view.before)}` : "in the full 2026 season";
-  $("rules").textContent = `Regular picks: ${options.regular_min_games} or more LCS 2026 games for this team ${period}. `
-    + "The number next to a champion is games played. "
-    + (state.banned.size ? "Next to a role, → is what is left after this game’s bans. " : "")
-    + "Play through only changes which roles stand out, not the counts.";
-  const status = el("div", "bar-status");
-  if (isEdited()) {
-    const button = el("button", "", "Restore");
-    button.type = "button";
-    button.setAttribute("aria-label", "Restore actual picks");
-    button.addEventListener("click", restoreActual);
-    status.append(button);
+  const head = el("div", "board-head");
+  const names = el("div", "teams");
+  names.append(...view.teams.map((team) => el("strong", side(team), team.name)));
+  head.append(names, el("span", "", `Regular picks left (${options.regular_min_games}+ games)`));
+  if (board.classList.contains("revealed")) head.append(el("span", "", "Picked"));
+  head.append(el("span", "", "Still open, with games played and last date"));
+  if (stages.length) {
+    const gone = el("div", "gone");
+    gone.append(el("span", "gone-title", "Regular picks gone (used by either team)"),
+      ...[...stages].reverse().map((s) => el("span", "", s.label)));
+    head.append(gone);
   }
-  $("team-heads").replaceChildren(status, ...view.teams.map((team) => {
-    // Stays in view while scrolling, so all ten counts can be read at once.
-    const head = el("div", "team-head");
-    const counts = el("p", "counts");
-    for (const role of ROLES) {
-      const player = playerFor(team, role);
-      const item = el("span", "", `${role} `);
-      item.append(el("b", "", player?.regular.length ? `${regularLeft(player, actual)}/${player.regular.length}` : "–"));
-      if (state.banned.size && player?.regular.length) {
-        const after = leftAfterBans(player, actual);
-        if (after !== regularLeft(player, actual)) {
-          const left = el("small", "", ` → ${after}`);
-          left.title = `${after} left after bans`;
-          item.append(left);
-        }
-      }
-      if (!state.focus.has(role)) item.classList.add("quiet");
-      counts.append(item);
-    }
-    head.append(el("strong", "", team.name), counts);
-    return head;
-  }));
 
-  $("lanes").replaceChildren(...ROLES.map((role) => {
+  board.replaceChildren(head, ...ROLES.map((role) => {
     const focused = state.focus.has(role);
     const lane = el("section", `lane${focused ? "" : " quiet"}`);
-    const head = el("div", "lane-head");
+    const title = el("div", "lane-head");
     const focus = el("button", "focus", focused ? "★ Focus" : "☆ Focus");
     focus.type = "button";
     focus.dataset.key = `focus:${role}`;
@@ -705,12 +745,33 @@ function render() {
       saveToAddress();
       render();
     });
-    head.append(el("h3", "", role), focus);
+    title.append(el("h3", "", role), focus);
     const partner = options.linked_roles.find((pair) => pair.includes(role))?.find((r) => r !== role);
-    if (partner && focused && state.focus.has(partner)) head.append(el("p", "linked", `Linked with ${partner}`));
-    lane.append(head, ...view.teams.map((team) => playerCell(team, role, actual)));
+    if (partner && focused && state.focus.has(partner)) title.append(el("p", "linked", `Linked with ${partner}`));
+    const rows = el("div", "rows");
+    rows.append(...view.teams.map((team) => playerRow(team, role, actual, stages, tallest)));
+    lane.append(title, rows);
     return lane;
   }));
+}
+
+function render() {
+  const focusKey = document.activeElement?.dataset?.key;
+  const actual = actualPicks();
+  renderStrip(actual);
+  renderBanButtons(actual);
+  renderReveal();
+  renderPresets();
+  renderBoard(actual);
+  renderBansAgainst(actual);
+  renderPairs(actual);
+  renderPanel(actual);
+
+  const period = view.before ? `before ${fullDayText(view.before)}` : "in the full 2026 season";
+  $("rules").textContent = `Regular pick: ${options.regular_min_games} or more LCS 2026 games for this team ${period}. `
+    + `A date is the last time the player used it; a shaded date is over ${options.stale_months} months old. `
+    + "The bars go down with each game, and last with this game’s bans. "
+    + "Top side and Bot side only change which roles stand out, not the counts.";
 
   if (focusKey) {
     const same = document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`);
@@ -720,21 +781,34 @@ function render() {
 
 /* ---------- Panel: ban it, or let it be picked ---------- */
 
-let panelOwner = null; // the element the panel belongs to
-let closedByPress = null; // clicking the same champion again closes the panel
+let ownerKey = null; // the button that opened the panel
 
-function closePanel() {
-  if ($("panel").matches(":popover-open")) $("panel").hidePopover();
+function select(champion, key) {
+  if ($("view").inert) return;
+  if (state.selected === champion && key === ownerKey) return closePanel(); // a second click closes it
+  state.selected = champion;
+  ownerKey = key;
+  render();
+  $("panel-title").focus({ preventScroll: true });
+  showAbovePanel();
 }
 
-function connectPanel(button, championOf) {
-  button.addEventListener("pointerdown", () => {
-    closedByPress = $("panel").matches(":popover-open") && panelOwner === button ? button : null;
-  });
-  button.addEventListener("click", () => {
-    if (closedByPress !== button) openPanel(championOf(), button);
-    closedByPress = null;
-  });
+// The panel must not cover the player whose champion was clicked.
+function showAbovePanel() {
+  const row = document.querySelector(`[data-key="${CSS.escape(ownerKey)}"]`)?.closest(".player-row");
+  if (!row) return;
+  const hidden = row.getBoundingClientRect().bottom - (innerHeight - $("panel").offsetHeight) + 8;
+  if (hidden > 0) scrollBy({ top: hidden });
+}
+
+function closePanel() {
+  if (!state.selected) return;
+  const inside = $("panel").contains(document.activeElement);
+  state.selected = null;
+  if (!view) return;
+  render();
+  const owner = ownerKey && document.querySelector(`[data-key="${CSS.escape(ownerKey)}"]`);
+  if (inside) (owner || $("used-title")).focus({ preventScroll: true });
 }
 
 // One line per starter who has the champion as a regular pick: "Loki 4 → 3".
@@ -746,117 +820,113 @@ function effectLines(champion, actual, { withBans, removed }) {
       const player = playerFor(team, role);
       if (!player?.regular.some((c) => c.name === champion)) continue;
       const now = player.regular.filter((c) => c.name === champion || open(c)).length;
-      const item = el("li");
-      const who = el("span", "", player.name);
-      who.append(el("small", "", team.name));
-      item.append(who, el("b", "", removed ? `${now} → ${now - 1}` : `${now}`));
-      list.append(item);
+      const item = el("li", side(team));
+      item.append(el("span", "", player.name), el("b", "", removed ? `${now} → ${now - 1}` : `${now}`));
       if (removed && now === 1) { // zero regular picks does not mean nothing left to play
         const others = player.occasional.filter(open).map((c) => `${c.name} ${c.games}`);
-        list.append(el("li", "others", others.length ? `Also played: ${others.join(", ")}` : "No other champion on record is open"));
+        item.append(el("small", "", others.length ? `Also played: ${others.join(", ")}` : "No other champion on record is open"));
       }
+      list.append(item);
     }
   }
   return list;
 }
 
-function effectCell(summary, lines) {
-  const cell = el("div", "effect");
-  cell.append(el("p", "", summary));
-  if (lines?.children.length) cell.append(lines);
-  return cell;
+function effectLine(when, summary, lines) {
+  const row = el("div", "effect");
+  row.append(el("span", "when", when), el("span", "", summary));
+  if (lines?.children.length) row.append(lines);
+  return row;
 }
 
-function openPanel(champion, owner) {
-  if ($("view").inert) return;
-  const actual = actualPicks();
+// Keeps keyboard focus clear of the panel.
+new ResizeObserver(() => {
+  document.documentElement.style.scrollPaddingBottom = `${$("panel").offsetHeight + 8}px`;
+}).observe($("panel"));
+
+function renderPanel(actual) {
+  const panel = $("panel");
+  const champion = state.selected;
+  panel.classList.toggle("idle", !champion);
+  if (!champion) {
+    panel.replaceChildren(el("p", "", `${matchMedia("(hover: none)").matches ? "Tap" : "Click"} a champion to compare a ban with a pick.`));
+    return;
+  }
   const used = isUsed(champion, actual);
   const banned = isBanned(champion);
   const pick = actual.get(champion);
-  const panel = $("panel");
-  const title = el("h3", "", champion);
-  title.id = "panel-title";
-  title.tabIndex = -1;
 
-  const played = view.teams.flatMap((team) => ROLES.map((role) => ({ team, player: playerFor(team, role) })))
-    .map(({ player }) => ({ player, games: gamesOn(player, champion) })).filter((x) => x.games);
-  const record = played.length
-    ? `Games on record: ${played.map(({ player, games }) => `${player.name} ${games}`).join(", ")}`
-    : "None of these ten starters has it on record";
-
-  const action = (label, run, disabled = false) => {
-    const button = el("button", "", label);
+  const action = (label, key, run, disabled = false) => {
+    const button = el("button", "action", label);
     button.type = "button";
     button.disabled = disabled;
-    button.addEventListener("click", () => {
-      const key = owner.dataset.key;
-      closePanel();
-      run();
-      const same = key && document.querySelector(`[data-key="${CSS.escape(key)}"]`);
-      (same || (owner.isConnected ? owner : $("used-title"))).focus({ preventScroll: true });
-    });
+    button.dataset.key = `panel:${key}`;
+    button.addEventListener("click", run);
     return button;
   };
 
-  panel.replaceChildren(title, el("p", "panel-record", record));
+  const about = el("div", "about");
+  const title = el("h2", "", champion);
+  title.id = "panel-title";
+  title.tabIndex = -1;
+  title.dataset.key = "panel:title";
+  const played = view.teams.flatMap((team) => ROLES.map((role) => playerFor(team, role)))
+    .map((player) => ({ player, record: recordOf(player, champion) })).filter((x) => x.record);
+  const facts = el("div");
+  facts.append(title);
+  for (const { player, record: { games, wins, last } } of played) {
+    const line = el("p", "history");
+    line.append(el("strong", "", player.name), ` ${gamesText(games)}, ${wins}W ${games - wins}L, last `,
+      el("span", isStale(last) ? "last stale" : "last", dayText(last)));
+    facts.append(line);
+  }
+  if (!played.length) facts.append(el("p", "", "None of these ten starters has it on record"));
+  for (const team of view.teams) {
+    const banned = team.bansAgainst.champions.find((c) => c.name === champion);
+    if (banned) facts.append(el("p", "history", `Banned against ${team.name} in ${banned.games} of ${team.bansAgainst.games} games`));
+  }
+  about.append(portrait(champion), facts);
+  const close = action("Close", "close", closePanel);
+  close.className = "close";
+
   if (used) {
-    panel.append(
-      el("p", "", pick ? `Used in game ${pick.game} by ${pick.team.name}. Neither team can pick it again this series.`
-        : "Marked as picked by you. Neither team can pick it again this series."),
-      action("Mark as available", () => toggleUsed(champion)));
-  } else {
-    const last = state.mode === "played" ? state.game === view.detail.best_of : state.customGame === state.bestOf;
-    const regular = view.teams.some((team) => ROLES.some((role) =>
-      playerFor(team, role)?.regular.some((c) => c.name === champion)));
-    const full = !banned && state.banned.size >= BANS_PER_GAME;
-    const table = el("div", "compare");
-    table.append(
-      el("h3", "", "Ban it"), el("h3", "", "If it gets picked"),
-      el("h4", "", "This game"),
-      effectCell("Neither team can use it.", effectLines(champion, actual, { withBans: true, removed: true })),
-      effectCell("One team plays it."),
-      el("h4", "", "Later games"));
-    if (last) {
-      table.append(el("p", "span", "This is the last game, so nothing carries over."));
-    } else {
-      table.append(
-        effectCell("Open again for both teams.", effectLines(champion, actual, { withBans: false, removed: false })),
-        effectCell("Gone for both teams.", effectLines(champion, actual, { withBans: false, removed: true })));
-    }
-    table.append(
-      banned ? action("Remove ban", () => toggleBan(champion))
-        : action("Ban this game", () => toggleBan(champion), full),
-      action("Mark as picked", () => toggleUsed(champion)));
-    panel.append(table);
-    if (full) panel.append(el("p", "hint", "All 10 bans are set. Remove one to ban this champion."));
-    panel.append(el("p", "hint", regular
-      ? "Numbers are regular picks left. Only this champion is counted; other picks this game use up more."
-      : "Not a regular pick for any of these starters, so their regular picks left stay the same."));
+    const text = el("div", "choice");
+    text.append(el("p", "", `${pick ? `Used in game ${pick.game} by ${pick.team.name}.` : "Marked as picked by you."} Neither team can pick it again this series.`),
+      action("Mark as available", "pick", () => toggleUsed(champion)));
+    panel.replaceChildren(about, text, close);
+    return;
   }
 
-  panelOwner = owner;
-  owner.scrollIntoView({ block: "nearest" });
-  panel.showPopover();
-  // Below the champion if there is room, otherwise above it; always inside the window.
-  const at = owner.getBoundingClientRect();
-  const size = panel.getBoundingClientRect();
-  const width = document.documentElement.clientWidth;
-  const height = document.documentElement.clientHeight;
-  let top = at.bottom + 6;
-  if (top + size.height > height - 8) top = at.top - size.height - 6;
-  if (top < 8) top = Math.max(8, height - size.height - 8);
-  panel.style.left = `${Math.max(8, Math.min(at.left, width - size.width - 8)) + scrollX}px`;
-  panel.style.top = `${top + scrollY}px`;
-  title.focus({ preventScroll: true });
+  const last = state.mode === "played" ? state.game === view.detail.best_of : state.customGame === state.bestOf;
+  const regular = view.teams.some((team) => ROLES.some((role) =>
+    playerFor(team, role)?.regular.some((c) => c.name === champion)));
+  const full = !banned && state.banned.size >= BANS_PER_GAME;
+  const choice = (heading, button, ...lines) => {
+    const box = el("div", "choice");
+    const head = el("div", "choice-head");
+    head.append(el("h3", "", heading), button);
+    box.append(head, ...lines);
+    return box;
+  };
+  const ban = choice("If you ban it",
+    banned ? action("Remove ban", "ban", () => toggleBan(champion))
+      : action("Ban this game", "ban", () => toggleBan(champion), full),
+    effectLine("This game", "Neither team can use it.", effectLines(champion, actual, { withBans: true, removed: true })),
+    last ? effectLine("Later", "This is the last game, so nothing carries over.")
+      : effectLine("Later games", "Open again for both teams.", effectLines(champion, actual, { withBans: false, removed: false })));
+  if (full) ban.append(el("p", "hint", "All 10 bans are set. Remove one to ban this champion."));
+  const let_ = choice("If it gets picked", action("Mark as picked", "pick", () => toggleUsed(champion)),
+    effectLine("This game", "One team plays it."),
+    last ? effectLine("Later", "This is the last game, so nothing carries over.")
+      : effectLine("Later games", "Gone for both teams.", effectLines(champion, actual, { withBans: false, removed: true })));
+  about.append(el("p", "hint", regular
+    ? "Numbers are regular picks left. Only this champion is counted; other picks this game use up more."
+    : "Not a regular pick for any of these starters, so their regular picks left stay the same."));
+  panel.replaceChildren(about, ban, let_, close);
 }
 
-// Tab stays inside the panel while it is open; Escape or a click outside closes it.
-$("panel").addEventListener("keydown", (e) => {
-  if (e.key !== "Tab") return;
-  const buttons = [...$("panel").querySelectorAll("button:not(:disabled)")];
-  const at = buttons.indexOf(document.activeElement);
-  e.preventDefault();
-  buttons.at(e.shiftKey ? (at <= 0 ? -1 : at - 1) : (at + 1) % buttons.length).focus();
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && e.target !== $("add")) closePanel();
 });
 
 /* ---------- Search box ---------- */
@@ -910,7 +980,7 @@ function drawSuggestions() {
 function addChampion(name) {
   $("add").value = "";
   closeSuggestions();
-  openPanel(name, $("add")); // only unused champions are offered
+  select(name, "add"); // only unused champions are offered
 }
 
 function connectSearch() {
@@ -950,7 +1020,7 @@ function setMode(mode) {
 
 async function start() {
   try {
-    options = await getJson("/api/planner/options");
+    [options] = await Promise.all([getJson("/api/planner/options"), loadPortraits()]);
   } catch (error) {
     console.error(error);
     $("message").textContent = LOAD_ERROR;
@@ -995,7 +1065,6 @@ async function start() {
   const at = new URLSearchParams(location.search).get("at"); // a link to one player, from the track record
   restoreFromAddress();
   if (at) state.open.add(at);
-  narrow.addEventListener("change", () => { if (view) render(); });
   await refresh();
   const cell = at && document.querySelector(`[data-cell="${CSS.escape(at)}"]`);
   if (cell) {

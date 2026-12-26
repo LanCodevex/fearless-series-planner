@@ -9,14 +9,14 @@
   <link rel="stylesheet" href="planner.css">
 </head>
 <body>
-  <nav aria-label="Pages">
-    <a href="./" aria-current="page">Series planner</a>
-    <a href="pools.html">Champion pools</a>
-    <a href="track.html">Track record</a>
-    <a href="final.html">Worlds final</a>
-  </nav>
-  <header>
-    <h1>Fearless series planner</h1>
+  <header id="top">
+    <h1 class="brand">Fearless series planner</h1>
+    <nav aria-label="Pages">
+      <a href="./" aria-current="page">Series planner</a>
+      <a href="pools.html">Champion pools</a>
+      <a href="track.html">Track record</a>
+      <a href="final.html">Worlds final</a>
+    </nav>
     <form id="setup">
       <div class="field">
         <span class="label" id="mode-label">Start from</span>
@@ -75,7 +75,7 @@
         </div>
         <div class="add">
           <label for="add">Find a champion</label>
-          <input id="add" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name"
+          <input id="add" data-key="add" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name"
                  role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
           <ul id="suggestions" role="listbox" aria-label="Champions" hidden></ul>
         </div>
@@ -84,21 +84,26 @@
         <h2 id="used-title" role="status" tabindex="-1"></h2>
         <span id="edited" class="edited" hidden>Edited</span>
         <button type="button" id="restore" hidden>Restore actual picks</button>
-        <h2 id="bans-title" role="status"></h2>
-        <p id="hint"></p>
       </div>
       <p id="ban-note" role="status"></p>
-      <div id="team-heads"></div>
-      <div id="used-list" role="group" aria-labelledby="used-title"></div>
-      <div id="ban-list" role="group" aria-labelledby="bans-title"></div>
+      <div id="strip"></div>
       <div id="lanes"></div>
+      <section id="against" aria-labelledby="against-title">
+        <h2 id="against-title">What opponents ban most</h2>
+        <div id="bans-against" class="team-cards"></div>
+      </section>
+      <section id="pairs" aria-labelledby="pairs-title">
+        <h2 id="pairs-title">Pairs still open</h2>
+        <div id="pair-list" class="team-cards"></div>
+      </section>
       <p id="reveal-few"></p>
       <p id="rules"></p>
+      <section id="panel" aria-label="Ban it or let it be picked"></section>
     </div>
-    <div id="panel" popover role="dialog" aria-labelledby="panel-title"></div>
   </main>
   <footer>
     <p>Fearless draft: a champion picked by either team cannot be picked again in the same series. A ban lasts one game. Match days use Pacific time. Match data: GRID.</p>
+    <p>This project isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </footer>
   <script src="common.js"></script>
   <script src="planner.js"></script>

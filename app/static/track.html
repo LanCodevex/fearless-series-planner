@@ -9,12 +9,15 @@
   <link rel="stylesheet" href="track.css">
 </head>
 <body>
-  <nav aria-label="Pages">
-    <a href="./">Series planner</a>
-    <a href="pools.html">Champion pools</a>
-    <a href="track.html" aria-current="page">Track record</a>
-    <a href="final.html">Worlds final</a>
-  </nav>
+  <div id="top">
+    <a class="brand" href="./">Fearless series planner</a>
+    <nav aria-label="Pages">
+      <a href="./">Series planner</a>
+      <a href="pools.html">Champion pools</a>
+      <a href="track.html" aria-current="page">Track record</a>
+      <a href="final.html">Worlds final</a>
+    </nav>
+  </div>
   <main>
     <h1>How much of the draft do the champion lists cover?</h1>
     <p id="message" role="alert"></p>
@@ -35,6 +38,7 @@
   </main>
   <footer>
     <p>This page checks how much the lists cover. It does not check whether a pick or a ban was good, and it says nothing about who won. Match days use Pacific time. Match data: GRID.</p>
+    <p>This project isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </footer>
   <script src="common.js"></script>
   <script src="track.js"></script>

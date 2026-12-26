@@ -8,6 +8,7 @@ from app.positions import ROLES
 
 REGULAR_MIN_GAMES = 3  # 至少用过几局才算“常用英雄”，只在这里改
 SMALL_SAMPLE_GAMES = 30  # 总局数少于这个数就提示样本少
+STALE_MONTHS = 3  # 超过几个月没用就标出来
 HOME_TEAM_ID = "47351"  # Cloud9：默认打开它最近的系列赛，并放在左边
 
 # 对位影响大、默认突出的位置，和互相牵动的位置。来自用户的判断，见 docs/03-use-save-ban.md。
@@ -96,14 +97,17 @@ def team_players(data, team_id, before=None):
             if team["team_id"] != team_id:
                 continue
             for p in team["players"]:
-                entry = players.setdefault((p["role"], p["player_id"]), {"champions": Counter()})
+                entry = players.setdefault((p["role"], p["player_id"]),
+                                           {"champions": Counter(), "wins": Counter(), "dates": {}})
                 entry.update(name=p["name"], last=order)
                 entry["champions"][p["champion"]] += 1
+                entry["wins"][p["champion"]] += game["winner"] == team_id
+                entry["dates"][p["champion"]] = game["date"]  # 按时间排好，留下的是最近一次
 
     result = {role: [] for role in ROLES}
     for (role, player_id), entry in sorted(players.items(), key=lambda x: -x[1]["last"]):
         champions = [
-            {"name": name, "games": n}
+            {"name": name, "games": n, "wins": entry["wins"][name], "last": entry["dates"][name]}
             for name, n in sorted(entry["champions"].items(), key=lambda c: (-c[1], c[0]))
         ]
         result[role].append({
@@ -137,6 +141,18 @@ def pairs_together(data, team_id, before=None):
                     counts[a, b, picks[role_a]["player_id"], picks[role_b]["player_id"]] += 1
     return [{"champions": [a, b], "players": [x, y], "games": n}
             for (a, b, x, y), n in sorted(counts.items())]
+
+
+def bans_against(data, team_id, before=None):
+    """对手在这支战队的比赛里禁过什么、各多少局。before 当天的比赛不算。"""
+    games, counts = 0, Counter()
+    for game in data["games"]:
+        if (before and game["date"] >= before) or all(t["team_id"] != team_id for t in game["teams"]):
+            continue
+        games += 1
+        counts.update(b["champion"] for b in game["bans"] if b["team_id"] != team_id)
+    return {"games": games, "champions": [
+        {"name": name, "games": n} for name, n in sorted(counts.items(), key=lambda c: (-c[1], c[0]))]}
 
 
 def pick_kind(player, champion):

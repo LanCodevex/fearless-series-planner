@@ -9,6 +9,8 @@ stl-hackathon-2026-grid-starter/
 
 # 由比赛数据算出来的缓存，同样不能提交
 /cache/
+# 导出的在线演示，单独发布，不放进主分支
+/site/
 
 # Python
 .venv/

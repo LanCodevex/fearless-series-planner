@@ -54,7 +54,9 @@ function renderShares() {
 
 function renderMisses() {
   $("misses").setAttribute("role", "table"); // the phone layout would drop the table roles
-  $("misses-title").textContent = `All ${record.misses.length} picks that were not on record`;
+  $("misses-title").textContent = DEMO
+    ? `${record.misses.length} of the ${record.all.new} picks that were not on record: the two series in this demo`
+    : `All ${record.misses.length} picks that were not on record`;
   const head = $("misses").createTHead().insertRow();
   for (const text of ["Game", "Player", "Picked", "Games on record", "Teams"]) {
     const th = el("th", "", text);
@@ -73,7 +75,11 @@ function renderMisses() {
     link.setAttribute("aria-label", `${dayText(miss.date)}, game ${miss.game}, ${miss.team} vs ${miss.opponent}`);
     const game = el("td", "when");
     game.append(link);
-    tr.append(game, player, el("td", "champion", miss.champion), el("td", "record", miss.games_on_record),
+    const champion = el("td", "champion");
+    const name = el("div", "with-portrait");
+    name.append(portrait(miss.champion), el("span", "", miss.champion));
+    champion.append(name);
+    tr.append(game, player, champion, el("td", "record", miss.games_on_record),
       el("td", "teams", `${miss.team} vs ${miss.opponent}`));
     tr.setAttribute("role", "row");
     for (const cell of tr.cells) cell.setAttribute("role", "cell");
@@ -82,7 +88,7 @@ function renderMisses() {
 
 async function start() {
   try {
-    record = await getJson("/api/track-record");
+    [record] = await Promise.all([getJson("/api/track-record"), loadPortraits()]);
   } catch (error) {
     console.error(error);
     $("message").textContent = LOAD_ERROR;
