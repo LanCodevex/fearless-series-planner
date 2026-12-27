@@ -1,29 +1,29 @@
-# 任务 7（第一部分）：在线演示
+# Task 7 (part 1): Online demo
 
-状态：已做好并在本机检查过（2026-12-26），还没发布到网上。
+Status: built and checked on this computer (2026-12-26), not published yet.
 
-## 目标
-评委点开网址就能用，不用安装，也不用下载比赛数据。
+## Goal
+Judges open a link and can use the tool, with nothing to install and no match data to download.
 
-## 放什么（用户 2026-12-26 同意上传）
-- Cloud9 对 LYON 两场（3000372、3000378）每局的选用和禁用。
-- 这两队选手的汇总英雄池：全年，和两场系列赛之前的。
-- `Track record` 的全年汇总数字。逐条例子只留这两场的 8 条。
-- 决赛页，数据来自公开网站。
+## What is in it (the author agreed to publish it on 2026-12-26)
+- Picks and bans of every game in the two Cloud9 vs LYON series (3000372, 3000378).
+- The summed champion pools of these two teams' players: the full year, and before each of the two series.
+- The season totals of `Track record`. Only the 8 examples from these two series.
+- The final page, whose data comes from public websites.
 
-**不放：** 原始文件、缓存、其他系列赛、其他战队。
+**Not in it:** original files, the cache, other series, other teams.
 
-## 依据
-数据包 README 写明汇总结果和图表可以提交；`LICENSE.md` 4(b) 允许放展示作品所必需的少量片段，3(a) 禁止把数据的衍生内容给第三方。两处没有完全说清公开网页算不算，还没看到主办方的书面答复。如果主办方说不行，就撤下来，改用虚构队伍。
+## Basis
+The README of the data set says that summed results and charts may be submitted. `LICENSE.md` 4(b) allows small excerpts needed to show the project, and 3(a) forbids giving derivatives of the data to third parties. The two do not fully settle whether a public page is fine, and we have not seen a written answer from the organizers. If they say no, we take it down and use made-up teams instead.
 
-## 做法
-- `python -m app.export_demo` 把网页和一份 `demo-data.json` 导出到 `site/`。网页代码和本机版是同一份。
-- `site/` 不进主分支，单独发布。改了网页或数据后要重新导出、重新发布。
-- 演示里没有日期筛选；`Your own setup` 用全年数据，只能选这两队。
-- 每页写明这是演示版、数据来自 GRID、与 Riot 无关，并请搜索引擎不要收录。
+## How
+- `python -m app.export_demo` exports the pages and one `demo-data.json` to `site/`. The page code is the same as in the full version.
+- `site/` stays out of the main branch and is published separately. After a change to pages or data, export and publish again.
+- The demo has no date filter. `Your own setup` uses the full year and only these two teams.
+- Every page says that it is a demo, that the data comes from GRID, and that it is not linked to Riot. It asks search engines not to list it.
 
-## 检查结果
-- 演示里的 19 份数据和本机完整版逐条对比，全部一致（系列赛列表、战队列表和例子按上面的范围删减）。
-- 测试确认里面没有其他系列赛编号，也没有其他战队名。
-- 四个页面、从例子跳到选手、从决赛页进主页面都点过，没有报错。
-- 没检查：真正发布后的网址、真手机、Firefox、Safari。
+## Result
+- All 19 sets of data in the demo were compared one by one with the full version and match (the lists of series, teams and examples are cut to the scope above).
+- A test confirms that there are no other series numbers and no other team names.
+- All four pages, the jump from an example to a player, and the link from the final to the main page were clicked through without errors.
+- Not checked: the published address, a real phone, Firefox, Safari.

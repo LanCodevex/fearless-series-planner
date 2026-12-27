@@ -1,4 +1,4 @@
-"""对照 docs/01-team-pool.md 的完成标准。运行：.venv\\Scripts\\python -m unittest"""
+"""The numbers to check in docs/01-team-pool.md. Run: .venv\\Scripts\\python -m unittest"""
 import csv
 import unittest
 from collections import defaultdict
@@ -38,7 +38,7 @@ class Task1(unittest.TestCase):
         self.assertEqual({n: p["games"] for n, p in mid.items()}, {"APA": 46, "Loki": 32})
 
     def test_nothing_skipped_and_matches_rosters(self):
-        """与官方 rosters.csv 逐条对照：谁、哪局、什么英雄都要一致。"""
+        """Compared line by line with the official rosters.csv: player, game and champion must all match."""
         self.assertEqual(self.data["skipped"], [])
         ours = {(g["game_id"], t["team_id"], p["player_id"], p["champion"])
                 for g in self.data["games"] for t in g["teams"] for p in t["players"]}

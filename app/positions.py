@@ -1,11 +1,11 @@
-"""推算一局里一支队伍 5 名上场选手的位置（规则见 docs/01-team-pool.md）。"""
+"""Works out the roles of a team's five active players in one game. Rules: docs/01-team-pool.md."""
 from statistics import median
 
 ROLES = ["Top", "Jungle", "Mid", "Bot", "Support"]
 
 
 def is_active(player):
-    """替补也会出现在名单里，但状态是 inactive，也没有英雄。"""
+    """Substitutes are listed too, but they are inactive and have no champion."""
     champion = (player.get("character") or {}).get("name")
     return player.get("participationStatus") == "active" and bool(champion)
 
@@ -19,9 +19,9 @@ def unit_kills(player, unit_name):
 
 
 def assign_roles(players, lane_samples):
-    """players: 上场选手；lane_samples: {选手 id: [x - y, ...]}。
+    """players: the active players; lane_samples: {player id: [x - y, ...]}.
 
-    返回 {选手 id: 位置}。判断不了时抛出 ValueError，不去猜。
+    Returns {player id: role}. Raises ValueError when a role is not clear, instead of guessing.
     """
     if len(players) != 5:
         raise ValueError(f"expected 5 active players, found {len(players)}")

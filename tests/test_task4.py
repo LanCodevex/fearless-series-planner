@@ -1,4 +1,4 @@
-"""对照 docs/04-check-against-history.md 的完成标准 A、B。运行：.venv\\Scripts\\python -m unittest"""
+"""Checks A and B in docs/04-check-against-history.md. Run: .venv\\Scripts\\python -m unittest"""
 import unittest
 from collections import Counter
 
@@ -13,7 +13,7 @@ class Task4(unittest.TestCase):
         cls.record = track_record(cls.data)
 
     def series_kinds(self, series_id):
-        """[(第几局, 英雄, 类别)]，十名选手全算。"""
+        """[(game number, champion, kind)] for all ten players."""
         series = series_detail(self.data, series_id)
         pools = {t["id"]: team_players(self.data, t["id"], series["date"]) for t in series["teams"]}
         return [
@@ -37,7 +37,7 @@ class Task4(unittest.TestCase):
         self.assertEqual(self.record["counted"], {"series": 32, "players": 29, "teams": 6})
 
     def test_comparison_list(self):
-        """范围来自另一套独立算法：并列的英雄全算进或全不算进时，是 544 到 563 次。"""
+        """The range comes from separate code: 544 to 563, with all tied champions left out or all counted."""
         self.assertAlmostEqual(self.record["average_listed"], 14.70, places=2)
         self.assertAlmostEqual(self.record["average_open"], 10.81, places=2)
         self.assertTrue(544 <= self.record["same_length_list"] <= 563)
@@ -56,7 +56,7 @@ class Task4(unittest.TestCase):
         self.assertEqual((last["regular"], last["occasional"], last["new"]), (4, 3, 3))
 
     def test_missed_champion_was_never_played_before(self):
-        """用另一种方法核对：直接翻之前的比赛，确认真的没用过。"""
+        """A second way to check: go through the earlier matches and confirm the champion was never used."""
         for miss in self.record["misses"]:
             for game in self.data["games"]:
                 if game["date"] >= miss["date"]:

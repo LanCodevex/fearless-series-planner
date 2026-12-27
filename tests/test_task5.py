@@ -1,4 +1,4 @@
-"""对照 docs/05-worlds-final.md 的完成标准 A。运行：.venv\\Scripts\\python -m unittest"""
+"""Check A in docs/05-worlds-final.md. Run: .venv\\Scripts\\python -m unittest"""
 import json
 import unittest
 from pathlib import Path
@@ -32,7 +32,7 @@ class Task5(unittest.TestCase):
         for game in self.final["games"]:
             for names in [*game["picks"].values(), *game["bans"].values()]:
                 self.assertEqual(len(names), 5)
-        self.assertEqual(len(self.picked), 40)  # 没有英雄被选过两次
+        self.assertEqual(len(self.picked), 40)  # no champion was picked twice
         self.assertEqual((sum(map(len, self.banned.values())), len(self.banned)), (40, 24))
         for name, bans in self.banned.items():
             if name in self.picked:

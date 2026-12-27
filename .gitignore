@@ -7,19 +7,21 @@ stl-hackathon-2026-grid-starter/
 *.sqlite
 *.duckdb
 
-# 由比赛数据算出来的缓存，同样不能提交
+# Cache worked out from the match data, must not be committed either
 /cache/
-# 导出的在线演示，单独发布，不放进主分支
+# The exported online demo, published separately
 /site/
+# Local notes in Chinese
+/docs-zh/
 
 # Python
 .venv/
 __pycache__/
 *.pyc
 
-# 密钥
+# Secrets
 .env
 
-# PyCharm 个人设置（.idea 其余部分会提交，作为使用 JetBrains 工具的证明）
+# Personal PyCharm settings (the rest of .idea is committed, to show the use of JetBrains tools)
 .idea/workspace.xml
 .idea/shelf/

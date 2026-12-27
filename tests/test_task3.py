@@ -1,4 +1,4 @@
-"""对照 docs/03-use-save-ban.md 的完成标准 A、B。运行：.venv\\Scripts\\python -m unittest"""
+"""Checks A and B in docs/03-use-save-ban.md. Run: .venv\\Scripts\\python -m unittest"""
 import unittest
 from collections import Counter
 
@@ -14,7 +14,7 @@ class Task3(unittest.TestCase):
         cls.data = load_cache()
 
     def regular_left(self, series_id, number, banned=()):
-        """{选手: 还能用的常用英雄数}，banned 是这一局的禁用。"""
+        """{player: regular picks still open}; banned holds the bans of this game."""
         series = series_detail(self.data, series_id)
         gone = {p["champion"] for g in series["games"] if g["number"] < number
                 for lineup in g["lineups"].values() for p in lineup.values()} | set(banned)

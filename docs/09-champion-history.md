@@ -1,26 +1,26 @@
-# 任务 9：英雄旁边多几样信息
+# Task 9: More facts beside each champion
 
-状态：完成（2026-12-26）。用户同意先做 1–3；不使用 OP.GG 的数据。
+Status: done (2026-12-26). The author agreed to do 1–3 first, and not to use data from OP.GG.
 
-## 做什么
-1. **最近一次用的日期**，写在主页面每个英雄名字下面。离这场比赛超过 3 个月的加底色标出来。3 个月由用户确认（2026-12-26），只在 `app/planner.py` 的 `STALE_MONTHS` 改。
-2. **胜负**，点开英雄后写在底部面板，如 `3W 1L`。只写场数，不写胜率，因为局数少。
-3. **对手常禁什么**：列表下方每队列出被对手禁得最多的 8 个英雄和局数，写明总局数。点开英雄也能看到。
+## What to do
+1. **The last date it was played**, under each champion on the main page. More than 3 months before this match gets a shaded background. The author confirmed 3 months (2026-12-26). It is changed only at `STALE_MONTHS` in `app/planner.py`.
+2. **Wins and losses**, in the bottom panel after clicking a champion, such as `3W 1L`. Only the numbers, no win rate, because the samples are small.
+3. **What opponents ban most**: below the list, the 8 champions opponents banned most against each team, with games and the total. It also shows after clicking a champion.
 
-## 规则
-- 和英雄池一样，只算这场比赛当天之前、这支战队的比赛。
-- 日期和胜负按“选手 + 战队 + 位置”算。对手禁用按战队算，包括已经离队的选手在的时候。
-- 自己设定、又没填日期时，“3 个月”从数据里最后一个比赛日往回算。
-- 只写事实，不写“该禁”，也不说赢是因为这个英雄。
+## Rules
+- As with champion pools, only this team's matches before the day of this match count.
+- Dates and results are counted by player + team + role. Opponents' bans are counted by team, including the time of players who have left.
+- In the own setup without a date, "3 months" counts back from the last match day in the data.
+- Only facts. No "ban this", and no claim that a champion was the reason for a win.
 
-## 完成标准（10 月 3 日赛前，用另一段独立代码算过）
-- Berserker：Sivir 2 胜 2 负，最近 9 月 19 日；Ashe 3 胜 1 负，4 月 19 日；Aphelios 2 胜 1 负，3 月 1 日。后两个标为很久没用。
-- LYON 57 局里，对手禁 Varus 24 次、Akali 17、Pantheon 16、Nocturne 13。
-- Cloud9 74 局里，对手禁 Ziggs 33 次、Cassiopeia 24、Bard 22、Nocturne 20。
-- 以前的数字都不变。
+## Numbers to check (before the October 3 series, worked out by separate code)
+- Berserker: Sivir 2 wins, 2 losses, last September 19; Ashe 3–1, April 19; Aphelios 2–1, March 1. The last two are marked as not played for a long time.
+- In LYON's 57 games, opponents banned Varus 24 times, Akali 17, Pantheon 16, Nocturne 13.
+- In Cloud9's 74 games, opponents banned Ziggs 33 times, Cassiopeia 24, Bard 22, Nocturne 20.
+- No earlier number changes.
 
-## 公开范围
-在线演示会多出两队的胜负、最近日期和被禁汇总。用户已同意一起公开（2026-12-26）。
+## What becomes public
+The online demo also gets the two teams' results, last dates and ban totals. The author agreed (2026-12-26).
 
-## 以后再说
-联赛最近常选常禁的英雄（单独一页）。
+## For later
+The champions picked and banned most across the league recently (a page of its own).

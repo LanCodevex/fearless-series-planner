@@ -1,7 +1,7 @@
-"""导出公开的在线演示，放到 site/。运行：.venv\\Scripts\\python -m app.export_demo
+"""Exports the public online demo to site/. Run: .venv\\Scripts\\python -m app.export_demo
 
-只放 Cloud9 对 LYON 两场系列赛，和这两队选手的汇总英雄池。规则见 docs/07-online-demo.md。
-网页和本机版是同一份，区别只是数据从 demo-data.json 读，不需要后端。
+Holds only the two Cloud9 vs LYON series and the summed champion pools of these two teams. Rules: docs/07-online-demo.md.
+The pages are the same as in the full version, but they read demo-data.json and need no server.
 """
 import json
 import shutil
@@ -21,7 +21,7 @@ NOTE = """  <p id="demo-note">Online demo: the two Cloud9 vs LYON series of Sept
 
 
 def demo_data(data):
-    """{网页请求的地址: 回答}。只列出演示需要的，别的比赛一概不放。"""
+    """{address the page asks for: answer}. Only what the demo needs, and no other matches."""
     series = [planner.series_detail(data, i) for i in SERIES_IDS]
     team_ids = {t["id"] for s in series for t in s["teams"]}
     main.app.state.data = data
@@ -29,7 +29,7 @@ def demo_data(data):
 
     options = main.get_planner_options()
     options["series"] = [s for s in options["series"] if s["id"] in SERIES_IDS]
-    record = planner.track_record(data)  # 全年的汇总数字保留，逐条例子只留这两场
+    record = planner.track_record(data)  # keep the season totals, but only the examples from these two series
     record["misses"] = [m for m in record["misses"] if m["series_id"] in SERIES_IDS]
 
     answers = {
@@ -64,7 +64,7 @@ def export(site=SITE):
         (site / page.name).write_text(demo_page(page.read_text("utf-8")), "utf-8")
     text = json.dumps(demo_data(load_cache()), ensure_ascii=False, separators=(",", ":"))
     (site / "demo-data.json").write_text(text, "utf-8")
-    (site / ".nojekyll").touch()  # 让 GitHub Pages 原样提供文件
+    (site / ".nojekyll").touch()  # makes GitHub Pages serve the files as they are
     return site
 
 

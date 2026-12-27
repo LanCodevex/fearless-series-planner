@@ -1,62 +1,62 @@
-# 任务 10：系列赛计划板
+# Task 10: The series plan
 
-状态：完成（2026-12-26）。2026-12-27 补上“为什么不从第 1 局开始”，见“后来补的”。
+Status: done (2026-12-26). On 2026-12-27 it got an explanation of why it does not start at game 1; see "Added later".
 
-## 目标
-现在的页面回答“这一局前还剩什么”。计划板回答“剩下几局各用什么，哪些留到后面”。
-怎么排由教练定，工具只提示事实。
+## Goal
+The page so far answers "what is left before this game". The plan answers "what do we use in each remaining game, and what do we save".
+The coach makes the plan. The tool only points out facts.
 
-## 做什么
-- 放在主页面选手列表下方，叫 `Series plan`。一次排一队，默认 Cloud9 所在的一队，可以切到另一队。
-- 五行是五个位置，列是当前这局到最后一局。例如第 4 局前打开，就是 Game 4 和 Game 5；第 1 局前打开，就是五局。
-- 放英雄：点空格子，从这名选手的英雄里挑，写着局数和最近日期；名单里没有的，在头像下面打名字，任何英雄都能放。再点一次可以换掉或拿走。不做拖拽，手机上不好用。
-- 每格一个主选、一个备选（用户决定，2026-12-26）。先选主选，备选才出现，空格子不显得没做完。
-- 每名选手旁边写：按计划打完后，还剩几个常用英雄。
-- 计划存在网址里，刷新不丢，复制链接就能发给别人。有 `Clear plan` 按钮。
+## What to do
+- It sits below the player list on the main page and is called `Series plan`. One team at a time: Cloud9's side by default, with a switch to the other team.
+- Five rows for the five roles, and a column for each game from this one to the last. Before game 4 that is games 4 and 5; before game 1, all five.
+- Placing a champion: click an empty place and choose from the player's champions, shown with games and last date. For any other champion, type its name below the portraits. Click again to change or remove it. No dragging, because that is hard on a phone.
+- One main pick and one backup in each place (the author's decision, 2026-12-26). The backup only appears after the main pick, so that empty places do not look unfinished.
+- Beside each player: how many regular champions are left after the plan.
+- The plan is kept in the address. It survives a refresh, and copying the link shares it. There is a `Clear plan` button.
 
-## 会提示什么（只写事实）
+## What it points out (only facts)
 
-| 情况 | 提示 |
+| Case | Note |
 |---|---|
-| 前面的局已经用掉 | 不能放，写明第几局被谁用掉 |
-| 同一个英雄在两处都是主选 | 标红，写明另一处是第几局 |
-| 一处主选、一处备选 | 只写出来，不标红，因为备选不一定会用 |
-| 这局被禁 | 标红；排在后面的局不受影响 |
-| 选手没用过，或只用过 1–2 次 | 写出来 |
-| 超过 3 个月没用 | 日期加黄底，和列表一样 |
-| 对面同位置选手也常用 | 写出名字和局数，因为对面先选掉就没了 |
+| Used in an earlier game | Cannot be placed; says which game and team used it |
+| The same champion as main pick in two places | Red, and names the other game |
+| Main pick in one place, backup in another | Only noted, not red, because a backup may never be used |
+| Banned this game | Red; later games are not affected |
+| Never used by the player, or only 1–2 times | Noted |
+| Not played for over 3 months | The date is shaded, as in the list |
+| The opposing player in the role also uses it regularly | Name and games, because it is gone if they pick it first |
 
-## 这次不做
-- 自动排计划、推荐英雄、打分。
-- 预测对手会选什么。
-- 对比两份计划、打印。
+## Not this time
+- Automatic plans, champion advice, scores.
+- Predicting the opponent's picks.
+- Comparing two plans, printing.
 
-## 完成标准（10 月 3 日第 4 局前，载入实际禁用）
-- 只出现 Game 4 和 Game 5 两列。
-- Tactical 放 Ezreal：不能放，写第 1 局被 Cloud9 用掉。
-- Vulcan 两局都放 Bard：两格都标红。只放一局：提示 Isles 也用过 5 局。
-- Blaber 的 Nocturne 放第 4 局标红，放第 5 局不标红。
-- Tactical 放 Aphelios：写没有记录。放 Ashe：写只用过 1 局。
-- Blaber 放 Pantheon：日期 4 月 12 日有黄底。
-- 刷新和复制链接后计划不变；以前的数字不变；手机宽 390 不用横着滑。
+## Numbers to check (October 3, before game 4, real bans loaded)
+- Only the columns Game 4 and Game 5.
+- Ezreal for Tactical: not possible; says Cloud9 used it in game 1.
+- Bard for Vulcan in both games: both places red. In one game only: notes that Isles has used it in 5 games.
+- Nocturne for Blaber: red in game 4, not red in game 5.
+- Aphelios for Tactical: not on record. Ashe: only 1 game.
+- Pantheon for Blaber: April 12 is shaded.
+- The plan survives a refresh and a copied link, earlier numbers do not change, and phone width 390 needs no sideways scrolling.
 
-## 审查后改的
-- 右侧数字按“整个系列赛剩下的”算，不扣这局禁用，所以可能比上面列表的数字大。列标题和说明都写清楚了。
-- 归零时列出还能用的“用过 1–2 次”的英雄。
-- 计划的英雄在当前这局被标成已选，只写出来，不标红。
-- 两队的计划用了同一个英雄会互相提示。
-- 换系列赛再换回来，计划还在；`Clear plan` 可以撤销。
-- 在底部面板里打字或按 Tab，页面不再跳动。
+## Changed after the review
+- The number on the right means "left for the rest of the series". It does not take off this game's bans, so it can be higher than in the list above. The column title and the note say so.
+- At zero, it lists the open champions "played 1–2 times".
+- A planned champion that is marked as picked in the current game is only noted, not red.
+- If both teams' plans use the same champion, each says so.
+- Changing the series and coming back keeps the plan, and `Clear plan` can be undone.
+- Typing or pressing Tab in the bottom panel no longer makes the page jump.
 
-## 后来补的（2026-12-27）
-用户看计划板时不明白为什么只有第 4、5 局，所以：
-- 标题旁写明哪几局已经打过，要从更早的局排就改上面的 `Before game`。第 1 局前不显示。
-- 自己设定的模式没有真实比赛，只写 `This plan starts at game 3`，没有灰色列。
-- 左边用灰色窄列显示打过的局里实际用的英雄，不能改。那一局是别的选手上场时，写出名字，例如 `by Dhokla`（系列赛 2911132 第 3 局前，LYON 上单）。
-- 手动改过“已用英雄”时，灰色列仍是真实记录。
-- 宽 900 以下不显示灰色列，只留那句话。
+## Added later (2026-12-27)
+The author opened the plan and did not understand why it showed only games 4 and 5. So:
+- Beside the title, a sentence says which games are already played, and that `Before game` above changes the starting game. It is hidden before game 1.
+- The own setup has no real match, so it only says `This plan starts at game 3` and has no grey columns.
+- Narrow grey columns on the left show the champions really used in played games. They cannot be changed. If someone else played that game, the name is shown, such as `by Dhokla` (series 2911132, before game 3, LYON's top).
+- When the author edits used champions, the grey columns still show the real record.
+- At 900 pixels or less, the grey columns are hidden and only the sentence is shown.
 
-## 仍然薄弱
-- `Before game` 离计划板较远，要往上滚才看得到。
-- 手机上排满五局很长。1000–1300 宽时格子较挤。
-- 没检查：真手机、Firefox、Safari、读屏软件。
+## Still weak
+- `Before game` is far from the plan, so you have to scroll up to see it.
+- Five full games are long on a phone. Between 1000 and 1300 wide, the places are a little tight.
+- Not checked: a real phone, Firefox, Safari, screen readers.

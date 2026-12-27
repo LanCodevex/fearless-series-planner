@@ -1,24 +1,24 @@
-# 任务 1：看一支战队每个位置的常用英雄
+# Task 1: A team's regular champions in every role
 
-## 目标
-打开网页，选一支 LCS 2026 战队，看到五个位置各自最常用的英雄和局数。
+## Goal
+Open the page, choose an LCS 2026 team, and see the most used champions in each of the five roles, with the number of games.
 
-## 做什么
-1. 读取 2026 年所有 LCS 系列赛（`lol/series.csv` 里 event 以 `LCS` 开头且含 `2026`），算出每局每个选手的位置，结果存到 `cache/`，之后不用重复计算。
-2. 网页：顶部选战队，下面五列（Top / Jungle / Mid / Bot / Support）。每列先写选手名和总局数，再列英雄、局数、占比。换过人的位置把选手分开显示。
-3. 可以选“截止日期”，只统计那天之前的比赛。
+## What to do
+1. Read all LCS series of 2026 (in `lol/series.csv`, events that start with `LCS` and contain `2026`), work out every player's role in every game, and save the result in `cache/` so it is not calculated again.
+2. The page: choose a team at the top, five columns below (Top / Jungle / Mid / Bot / Support). Each column gives the player and total games, then champions, games and share. Where a role changed hands, players are shown separately.
+3. A cutoff date can be chosen. Only matches before that day count.
 
-## 位置怎么推算
-每局每队 5 名上场选手（要先去掉没有上场的替补），按顺序判断：
-1. 打野：`unitKills` 里 `neutralMinion` 最多的人。
-2. 辅助：剩下的人里 `minion` 最少的人。
-3. 上、中、下：剩下三人，取游戏时间 150–600 秒内 `position.x - position.y` 的中位数，从小到大依次是上、中、下。
+## How roles are worked out
+For the 5 active players of a team in each game (substitutes who did not play are removed first), in this order:
+1. Jungle: the most `neutralMinion` in `unitKills`.
+2. Support: of the others, the fewest `minion`.
+3. Top, mid, bot: for the last three, take the median of `position.x - position.y` between 150 and 600 seconds of game time. From low to high: top, mid, bot.
 
-已在 2026 年 LCS 的 75 个系列赛上试过：每个选手每局都得到同一个位置，没有矛盾。
-例外：LYON 有 4 局名单里有 6 个人（系列赛 2911127、2911132），试算时跳过了，正式版要先去掉替补再算进来。
+Tried on all 75 LCS series of 2026: every player got the same role in every game, with no contradiction.
+Exception: LYON had 6 names listed in 4 games (series 2911127 and 2911132). The trial skipped them; the final version must remove substitutes and count them.
 
-## 完成标准
-- LYON 的结果：Dhokla 上单、Inspired 打野、Saint 中单、Berserker 下路、Isles 辅助。
-- Berserker 全年 61 局，前三名是 Yunara 11、Ezreal 6、Jhin 和 Lucian 各 5；Jayce 1 局，算在下路。
-- Cloud9 中路分成 APA 46 局、Loki 32 局。
-- `git status` 里看不到任何数据或缓存文件。
+## Numbers to check
+- LYON: Dhokla top, Inspired jungle, Saint mid, Berserker bot, Isles support.
+- Berserker has 61 games in the year. The top three are Yunara 11, Ezreal 6, and Jhin and Lucian with 5 each. Jayce, 1 game, counts as bot.
+- Cloud9's mid is split into APA with 46 games and Loki with 32.
+- `git status` shows no data or cache files.

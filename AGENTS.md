@@ -1,37 +1,39 @@
-# 项目说明（给 AI 编程助手）
+# Project guide (for AI coding agents)
 
-## 这是什么
-Cloud9 x JetBrains 黑客松作品，类别 2（League of Legends）。帮助 Cloud9 教练准备 BO5 的 Fearless Draft：
-看对手每个位置还剩哪些常用英雄，哪些英雄该现在用、留到后面或禁掉。
-提交截止：2027-01-13 03:00（GMT+8）。
+## What this is
+An entry for the Cloud9 x JetBrains hackathon, Category 2 (League of Legends). It helps Cloud9's coaches prepare a best-of-five in Fearless draft:
+which regular champions each opposing player still has, and which champions to use now, save for later or ban.
+Submission deadline: 2027-01-13 03:00 (GMT+8).
 
-## 每次开始前
-先读 `docs/00-plan.md`：目标、已定的决定、进度和时间安排都在里面。
-新任务先写说明并讲给用户听，用户同意后再写代码。做完更新那里的“进度”。
+## Before you start
+Read `docs/00-plan.md` first: the goal, the decisions, the progress and the schedule are there.
+For a new task, write a note and explain it to the author first. Write code only after the author agrees. Update "Progress" there when done.
 
-## 使用者
-用户很懂 LoL 比赛，但没有编程基础。用中文交流，少用术语，每一步说清楚做了什么、怎么运行。
-BP 上的判断以用户的意见为准，不要自己编造理由。
+## The author
+The author knows professional LoL well but has no programming background. Talk to the author in Chinese, with few technical terms, and say clearly what each step did and how to run it.
+The author's view decides every draft question. Do not make up reasons.
 
-## 数据（最重要）
-- 官方数据在项目外：环境变量 `STL_DATA_DIR`，默认 `../stl-hackathon-2026-grid-starter`。先读那里的 `AGENTS.md`。
-- **绝不能把数据或由它生成的缓存提交到 Git**，私有仓库也不行。缓存只写到 `cache/`。提交前检查 `git diff --cached --name-only`，不要用 `git add -A`。
-- 不要把数据上传到任何网站或服务。
+## Language
+Everything in the repository is in English: pages, notes, code comments and commit messages. The first commits are in Chinese.
 
-## 技术
-- Python 3.12，依赖装在 `.venv`。读 `.zst` 用 `zstandard`。
-- 后端 FastAPI，前端用普通 HTML/CSS/JS，不用大型前端框架。
-- 界面文字用英文（评委是英文读者）。
+## Data (most important)
+- The official data is outside the project: environment variable `STL_DATA_DIR`, default `../stl-hackathon-2026-grid-starter`. Read the `AGENTS.md` there first.
+- **Never commit the data, or any cache made from it, to Git**, not even to a private repository. Write caches only to `cache/`. Check `git diff --cached --name-only` before a commit, and do not use `git add -A`.
+- Do not upload the data to any website or service.
 
-## 已核实的数据事实
-- 选禁：每局 `draftActions`，含 `type`（ban/pick）、`sequenceNumber`、`drafter.id`、`draftable.name`。取最后一个 `includesFullState: true` 且带 `games` 的 `seriesState`；有些事件没有 `seriesState`，读取时要允许缺失。
-- 谁用了哪个英雄：`meta/rosters.csv`，不用打开比赛文件。
-- 选手的 `roles` 字段抽查全是空的，位置要推算，方法见 `docs/01-team-pool.md`。
-- 选手名可能带多余空格（如 `Loki `），比较时用 `player_id`，显示前去掉空格。
-- 队伍可能中途换人（Cloud9 2026：APA→Loki，Zven→Tactical），英雄池要按选手统计，不要只按队伍。
+## Technology
+- Python 3.12, packages in `.venv`. Read `.zst` files with `zstandard`.
+- FastAPI for the server; plain HTML, CSS and JavaScript for the pages, no large front-end framework.
 
-## 诚实原则
-- 每个统计都要显示样本局数，样本少要提示。
-- 不说“因为没禁 X 所以输了”，只说看到了什么。
-- 不说“英雄池空了”，要列出还剩哪几个。
-- 用历史比赛检验建议时，只能用那场比赛之前的数据。
+## Facts checked in the data
+- Bans and picks: `draftActions` of each game, with `type` (ban/pick), `sequenceNumber`, `drafter.id` and `draftable.name`. Use the last `seriesState` with `includesFullState: true` and `games`. Some events have no `seriesState`, so allow for that.
+- Who used which champion: `meta/rosters.csv`, without opening the match files.
+- The players' `roles` field was empty in every sample we checked, so roles are worked out. The method is in `docs/01-team-pool.md`.
+- Player names can have extra spaces (such as `Loki `). Compare by `player_id`, and trim names before showing them.
+- Teams can change players during the year (Cloud9 2026: APA→Loki, Zven→Tactical). Count champion pools by player, not only by team.
+
+## Honesty rules
+- Show the number of games behind every statistic, and mark small samples.
+- Do not say "they lost because X was not banned". Only say what can be seen.
+- Do not say "the champion pool is empty". List what is left.
+- When checking the tool against past matches, use only data from before that match.

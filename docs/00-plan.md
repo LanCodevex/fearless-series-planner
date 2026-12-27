@@ -1,146 +1,133 @@
-# 整体计划
+# The plan
 
-每次开始工作先读这份文件，做完一个任务就更新“进度”。
-标了“建议”的内容还没有经过用户确认，可以改，但要先问用户。
+Read this file before starting work, and update "Progress" after each task.
+Anything marked "suggested" has not been confirmed by the author. It can change, but ask first.
 
-## 要做出什么
-一个给 Cloud9 教练用的网页：在 Fearless BO5 里规划**整个系列赛**的英雄，而不是只推荐下一手选什么。
+## What we are building
+A web page for Cloud9's coaches: plan the champions for the **whole series** in a Fearless best-of-five, not only the next pick.
 
-教练打开网页，要能回答三个问题：
-1. 双方每个位置还剩哪些常用英雄？
-2. 哪些英雄该现在用，哪些留到后面几局？
-3. 哪些该禁掉？禁用只管一局，选过的英雄整个系列赛都不能再选，两者的代价不同。
+A coach who opens it should be able to answer three questions:
+1. Which regular champions does each side still have in each role?
+2. Which champions do we use now, and which do we save for later games?
+3. Which do we ban? A ban lasts one game. A picked champion is gone for the whole series. The two cost different things.
 
-## 为什么这样做
-- 去年同类冠军 [Cloud9 Draft Assistant](https://devpost.com/software/cloud9-draft-assistant) 做的是单步选禁推荐。我们不重复它，重点放在**跨局规划**。
-- 用户的观赛经验是这个作品的特色。BP 判断来自用户，数据负责验证和展示。
-- 只做一个主画面，做到教练不用解释就能看懂。功能宁可少，不要堆。
+## Why this way
+- Last year's winner in this category, [Cloud9 Draft Assistant](https://devpost.com/software/cloud9-draft-assistant), suggested single picks and bans. We do not repeat that. Our focus is **planning across games**.
+- The author's experience of watching the game is what makes this project different. Draft judgments come from the author; the data checks and shows.
+- One main screen that a coach understands without an explanation. Rather fewer features than too many.
 
-## 已经定下的（用户决定）
-- 类别 2（League of Legends），一个人参赛。
-- 主案例：Cloud9 对 LYON，两周内两场 BO5，一胜一负。
-  - 2026-09-19，系列赛 3000372，Cloud9 3-1 胜。
-  - 2026-10-03，系列赛 3000378，Cloud9 1-3 负。
-- 开场例子：2026 世界赛决赛 BLG 3-1 Gen.G，重点看 BLG 教练 Daeny 的 BP。官方数据里没有世界赛和 LPL，只能手动录入公开的选禁，并注明来源。用户选定的主线：第 1 局自己禁 Cassiopeia，第 2 局先选拿给 Knight。
-- 在线演示可以公开 Cloud9 对 LYON 两场的选禁，和两队的汇总英雄池、胜负、最近使用日期、被对手禁用次数（2026-12-26）。其他比赛数据、原始文件和缓存仍然不能上传。
-- 上单和 AD 谁更重要，看队伍的体系：工具提供“上中野核心”和“下路核心”两种切换。
+## Decided by the author
+- Category 2 (League of Legends), one participant.
+- Main case: Cloud9 vs LYON, two best-of-five series in two weeks, one win and one loss.
+  - 2026-09-19, series 3000372, Cloud9 won 3-1.
+  - 2026-10-03, series 3000378, Cloud9 lost 1-3.
+- Opening example: the Worlds 2026 final, BLG 3-1 Gen.G, with the drafts of BLG coach Daeny. The official data has no Worlds or LPL matches, so the public picks and bans are typed in by hand, with sources. The story the author chose: BLG bans Cassiopeia in game 1, then has first pick in game 2 and takes it for Knight.
+- The online demo may publish the picks and bans of the two Cloud9 vs LYON series, and the two teams' summed champion pools, results, last dates and ban counts by opponents (2026-12-26). Other match data, original files and the cache must still not be uploaded.
+- Whether top or bot matters more depends on the team's plan. The tool can switch between "Top side" and "Bot side".
+- Everything that is shown is in English (2026-12-27).
 
-## 进度
+## Progress
 
-| 任务 | 内容 | 状态 |
+| Task | Content | State |
 |---|---|---|
-| 1 | 每个位置的常用英雄，见 `01-team-pool.md` | 完成，数字已核对 |
-| 2 | 系列赛中途还剩哪些常用英雄，见 `02-series-planner.md` | 完成，数字已核对 |
-| 3 | 现在用、留着还是禁掉，见 `03-use-save-ban.md` | 完成，数字已核对 |
-| 4 | 用打过的比赛检验，见 `04-check-against-history.md` | 完成，数字已核对。名单不能预测下一手，不要把 84% 说成准确率 |
-| 5 | 决赛开场例子和体系切换，见 `05-worlds-final.md` | 完成，数据已核对 |
-| 6 | 界面打磨，见 `06-polish.md`；找懂 LoL 的朋友试用 | 界面已改完，下面“已知的薄弱处”是改之前的记录。下一步：找 2–3 人试用 |
-| 7 | 在线演示，见 `07-online-demo.md`；视频、英文说明、提交 | 在线演示已做好，等发布。README、`AI_SHOWCASE.md`、`METHODOLOGY.md` 和旁白稿（`11-video-script.md`）已写好初稿，等用户看。视频和提交未开始 |
-| 8 | 界面换新：浅色、英雄头像、英雄池逐局减少，见 `08-visual-redesign.md` | 完成，独立审查后改过一轮 |
-| 9 | 英雄旁边显示最近日期、胜负，和对手常禁什么，见 `09-champion-history.md` | 完成，数字已核对 |
-| 10 | 系列赛计划板，见 `10-series-plan.md` | 完成，独立审查后改过一轮。2026-12-27 加上打过的局（灰色列）和说明 |
+| 1 | Regular champions by role, see `01-team-pool.md` | Done, numbers checked |
+| 2 | Regular champions left during a series, see `02-series-planner.md` | Done, numbers checked |
+| 3 | Use now, save or ban, see `03-use-save-ban.md` | Done, numbers checked |
+| 4 | Check against played matches, see `04-check-against-history.md` | Done, numbers checked. The lists cannot predict the next pick; do not call 84% accuracy |
+| 5 | The final as an opening, and switching plans, see `05-worlds-final.md` | Done, data checked |
+| 6 | Polishing, see `06-polish.md`; trying it with people who know LoL | Pages done. Next: 2–3 people try it |
+| 7 | Online demo, see `07-online-demo.md`; video, English texts, submission | Demo built, not published. README, `AI_SHOWCASE.md`, `METHODOLOGY.md` and the script (`11-video-script.md`) are first drafts. Video and submission not started |
+| 8 | A new look: light, portraits, pools that shrink, see `08-visual-redesign.md` | Done, reviewed, one round of changes |
+| 9 | Last date, results and opponents' bans, see `09-champion-history.md` | Done, numbers checked |
+| 10 | The series plan, see `10-series-plan.md` | Done, reviewed, one round of changes. Played games (grey columns) and an explanation added on 2026-12-27 |
 
-### 交接：任务 6 从这里开始（2026-12-26）
+## The pages (open them with `run.py`)
 
-**现状：** 任务 1–5 都已完成并提交到本地 Git，没有上传到网上。完整测试 24 项通过。进度比计划早一个多星期。
-
-**四个页面**（运行 `run.py` 打开）：
-
-| 页面 | 文件（在 `app/static/`） | 作用 |
+| Page | Files (in `app/static/`) | Purpose |
 |---|---|---|
-| Series planner（主页面） | `index.html`、`planner.js`、`planner.css` | 剩余英雄、禁用、禁掉与被选掉的对比、重点位置、组合、揭晓实际选择 |
-| Champion pools | `pools.html`、`pools.js` | 一支战队全年的英雄池 |
-| Track record | `track.html`、`track.js`、`track.css` | 名单能盖住多少实际选择 |
-| Worlds final | `final.html`、`final.js`、`final.css`、`worlds-final.json` | 视频开场 |
+| Series planner (main page) | `index.html`, `planner.js`, `plan.js`, `planner.css` | Champions left, bans, ban or pick, focus roles, pairs, the series plan, real picks |
+| Champion pools | `pools.html`, `pools.js` | One team's champion pools for the year |
+| Track record | `track.html`, `track.js`, `track.css` | How many real picks the lists cover |
+| Worlds final | `final.html`, `final.js`, `final.css`, `worlds-final.json` | The opening of the video |
 
-公用样式在 `style.css`，后端计算在 `app/planner.py`。
+Shared styles are in `style.css`, and the calculations in `app/planner.py`.
 
-**检查时常用的网址**（前面加 `http://127.0.0.1:8000`）：
-- `/?series=3000372&game=2`：点 Ryze 看对比面板。
-- `/?series=3000378&game=4`：按 `Load actual bans`，再按 `Show actual picks`。
-- `/?mode=custom&left=47351&right=54198&before=2026-09-19`：自己设定。
+**Useful addresses for checking** (after `http://127.0.0.1:8000`):
+- `/?series=3000372&game=2`: click Ryze for the comparison.
+- `/?series=3000378&game=4`: press `Load actual bans`, then `Show actual picks`.
+- `/?mode=custom&left=47351&right=54198&before=2026-09-19`: own setup.
 
-**已知的薄弱处，任务 6 优先看：**
-1. 主页面上方太挤：已用英雄、禁用、揭晓按钮、体系按钮、说明文字占了大半屏，选手列表要往下滚。
-2. 上单默认变淡，却占着列表里最显眼的第一行。
-3. 手机上主页面很长。`Track record` 的例子表要横着滑才能看到最后两列。
-4. `Worlds final` 最后一轮修改之后没有再看过手机宽度。
-5. `Your own setup` 没有第几局和 BO3/BO5 的选项，只能写“Later games, if any”。
-6. 从 `Track record` 点进某名选手时应该有蓝框，截图里没看到，要确认。
-7. 决赛页讲上中野，点进 Cloud9 对 LYON 默认突出下路。用户已决定这样做，要想好怎么衔接。
-8. 没检查过：真手机、Firefox、Safari、读屏软件。
+**Decisions to keep:**
+- Draft judgments come from the author and are in `03-use-save-ban.md` and `05-worlds-final.md`. Only show facts, never "ban X", and never explain a result by the draft.
+- The author's readings are labeled `Our read`, never as the words of Daeny or a team.
+- 84% is not accuracy: a list of the same length with the champions other players in the role used most also covers about 84%.
+- Pairs first say how often they were played together, then each player's games. Pairs never played together are not shown.
 
-**不要改掉的决定：**
-- BP 判断来自用户，记在 `03-use-save-ban.md` 和 `05-worlds-final.md`。只摆事实，不写“该禁 X”，不把输赢归因到 BP。
-- 用户的解读写成 `Our read`，不写成 Daeny 或战队说过的话。
-- 84% 不是准确率：同位置其他选手最常用的英雄列一张同样长的名单，也能盖住约 84%。
-- 组合先写“一起用过几次”，再写各自局数。 没一起用过的不显示。
+**When working:**
+- After changing a Python file, restart the program. For page files, a refresh is enough.
+- After the IDE browser changes its size, clicks can land in the wrong place, and phone simulation sometimes does not work. Use Chrome for phone widths.
 
-**工作时注意：**
-- 改了 Python 文件要重启网页程序；只改网页文件，刷新就行。
-- IDE 浏览器改过窗口大小后，点击会落偏，手机模拟有时不生效。查手机宽度用 Chrome。
-- 试用建议找 2–3 个懂 LoL 的人，最好有人没听过这个项目。
+**Known weak points:**
+- On a phone the main page is long, and the player list starts below the first screen.
+- Not checked: a real phone, Firefox, Safari, screen readers.
 
-### 任务 3–5 要解决什么（已完成，留作记录）
-- **任务 3：** 在任务 2 的画面上加入禁用，并对比“这局禁掉”和“让它被选掉”对后面几局的影响。给出理由和样本局数，不给一个说不清来历的分数。判断标准先问用户。
-- **任务 4：** 站在每局开始前的时间点，看工具当时会提示什么，再和实际发生的对照。只能用那场比赛之前的数据，说对和说错的都要列出来。
-- **任务 5：** 手动录入决赛四局的选禁，放进同一个画面。
+## Schedule (suggested)
+The build is ahead of the first schedule. What is left:
 
-### 时间安排（建议）
-
-| 日期 | 做什么 |
+| Date | What |
 |---|---|
-| 12 月 26–28 日 | 任务 2 |
-| 12 月 29 日 – 1 月 3 日 | 任务 3 |
-| 1 月 4–6 日 | 任务 4、5 |
-| 1 月 7–9 日 | 任务 6 |
-| 1 月 10–11 日 | 任务 7，提交 |
-| 1 月 12 日 | 只留作备用 |
+| By January 3 | 2–3 people who know LoL try it; changes from their feedback |
+| By January 6 | Public repository and online demo |
+| January 7–9 | Record and upload the video |
+| January 10–11 | Submit |
+| January 12 | Spare day only |
 
-截止是 **2027-01-13 03:00（GMT+8）**。时间不够时，先减任务 5，再缩小任务 4，不要压缩视频和提交的时间。
+The deadline is **2027-01-13 03:00 (GMT+8)**. Do not cut the time for the video and the submission.
 
-## 等用户判断的问题
-- “常用英雄”算用过至少 3 局的，合适吗？
-- 不到 30 局就提示样本少，合适吗？
-- 9 月 19 日第 3 局，LYON 为什么拿下路 Jayce？当时 Berserker 的常用英雄还剩 5 个没被用掉或禁掉。
-- 9 月 19 日 Cloud9 四局都禁 Lucian，值得吗？
-- 10 月 3 日第 4 局 LYON 没禁 Vi，是有意的吗？两场八局里只有这一局没禁。
+## Questions for the author
+- Is "at least 3 games" right for a regular champion?
+- Is "fewer than 30 games" right for a small sample?
+- September 19, game 3: why did LYON take Jayce bot? Berserker still had 5 regular champions that were neither used nor banned.
+- September 19: Cloud9 banned Lucian in all four games. Was it worth it?
+- October 3, game 4: LYON did not ban Vi. On purpose? It is the only one of the eight games without that ban.
 
-## 每个任务怎么做
-1. 先写说明 `docs/0N-名字.md`：目标、做什么、这次不做什么、完成标准。完成标准里要有能核对的数字。
-2. 用几句话讲给用户听，**用户同意后再开始写代码**。
-3. 做完按完成标准逐条检查，告诉用户怎么打开、哪里还薄弱、哪些没检查。
-4. 更新上面的“进度”，把新的重要决定记进这份文件。
-5. 用户同意后再提交 Git。每个任务至少提交一次，方便退回。
+## How each task is done
+1. First write `docs/0N-name.md`: goal, what to do, what not to do, and what counts as done, with numbers that can be checked.
+2. Explain it to the author in a few sentences. **Start the code only after the author agrees.**
+3. When done, go through the checks one by one. Tell the author how to open it, what is still weak and what was not checked.
+4. Update "Progress" and add important new decisions here.
+5. Commit after the author agrees. At least one commit per task, so it is easy to go back.
 
-## 提交清单
-提交前重新打开 [比赛页面](https://cloud9.devpost.com/) 和规则页核对，以网站为准。
-规则要点（来自用户贴的 2026 官方规则）：
-- 截止 2027-01-13 03:00（GMT+8），之后不能改提交内容。
-- 至少用一个 JetBrains 工具；鼓励提交 `.idea`、`.junie` 或 `.air` 文件夹。
-- 演示要免费开放到评审结束：北京时间 2027-02-04 07:00。
-- AI 工作流奖 1,000 美元，可以和类别奖同时拿，需要一个直接链接，仓库里的文件也可以。
+## Submission checklist
+Before submitting, open the [hackathon page](https://cloud9.devpost.com/) and the rules again. The website decides.
 
-清单：
-- [x] 参赛者达到法定成年年龄（用户 2026-12-27 确认）
-- [x] AI 工具的数据训练已关闭（用户 2026-12-27 确认）
-- [x] `.idea` 已提交
-- [ ] 公开的代码仓库（GitHub、GitLab 或 Bitbucket），根目录有开源许可证文件，仓库 About 里能看到（MIT 许可证文件已写好，仓库还没公开）
-- [ ] 仓库里没有比赛数据或缓存，包括历史提交
-- [ ] 评委能打开的演示网址，或能自己运行的版本。不能公开比赛数据，做法要提前想好
-- [ ] YouTube 公开视频，规则要求短于 3 分钟，我们控制在 2 分 50 秒内。要拍到工具在运行，不用没有授权的商标、音乐和其他版权素材（旁白稿见 `11-video-script.md`）
-- [x] 英文说明：功能、分析方法、数据用法（`README.md`，已按里面的步骤在全新文件夹装过一遍；发布后补上演示网址）
-- [x] 方法说明（必交）：`METHODOLOGY.md`，初稿
-- [ ] 说明怎么用 JetBrains 工具：`AI_SHOWCASE.md` 已写初稿，还差 PyCharm 的过程截图
-- [x] 如实写明用了哪些 AI 工具（README 和 `AI_SHOWCASE.md`）
-- [ ] 同时申请 AI 工作流奖，链接用仓库里的 `AI_SHOWCASE.md`
-- [ ] Riot 政策（2026-12-27 初步核对，见下）：用户用自己的账号登记项目，顺便问头像
-- [ ] 评审结束后撤下在线演示：数据许可证第 6 条写明，授权到评审结束自动终止
+Main points of the rules (from the 2026 rules the author shared):
+- Deadline 2027-01-13 03:00 (GMT+8). Nothing can change after that.
+- At least one JetBrains tool. Submitting the `.idea`, `.junie` or `.air` folder is encouraged.
+- The demo must be free and open until judging ends: 2027-02-04 07:00 Beijing time.
+- The AI workflow prize can be won together with a category prize. It needs a direct link; a file in the repository is fine.
+- Five criteria with equal weight: technical implementation (including how fully JetBrains tools are used), design, potential impact, creativity, presentation.
 
-Riot 政策核对结果（agent 读网页后转述，以原文为准）：
-- [开发者政策](https://developer.riotgames.com/policies/general)写所有产品都要登记。没用 Riot 接口的算不算，没说清，稳妥做法是登记。
-- 头像：开发者政策允许把 Data Dragon 用在产品和宣传里；[粉丝作品政策](https://www.riotgames.com/en/legal)更严，两份没有完全对上，也都没单独说视频里能不能出现头像。先保留，登记时问。要关掉用 `common.js` 的 `SHOW_PORTRAITS`。
-- 视频、网站、项目名和网址里都不能用 Riot 的标志和商标。
-- 两份政策各要一段声明，网页底部和 README 都已放上。
+To do:
+- [x] The participant is of legal age (confirmed by the author, 2026-12-27)
+- [x] Training on inputs is turned off in the AI tool (confirmed by the author, 2026-12-27)
+- [x] `.idea` is committed
+- [x] English description: features, method, use of data (`README.md`); add the demo address after publishing
+- [x] Methodology write-up (required): `METHODOLOGY.md`, first draft
+- [x] Say honestly which AI tools were used (README and `AI_SHOWCASE.md`)
+- [x] Notes, `AGENTS.md` and code comments in English
+- [ ] `AI_SHOWCASE.md`: add a screenshot of PyCharm with the conversation in English
+- [ ] Read what the rules say about the language of the material
+- [ ] Riot policies (first look on 2026-12-27, see below): the author registers the project with their own account and asks about portraits
+- [ ] Public repository (GitHub, GitLab or Bitbucket), with an open-source license that shows in its About section
+- [ ] No match data or cache in the repository, including earlier commits
+- [ ] A demo address that judges can open
+- [ ] Public YouTube video. The rules say shorter than 3 minutes; we stay within 2:50. It must show the tool running, with no unlicensed trademarks, music or other protected material (script: `11-video-script.md`)
+- [ ] Enter the AI workflow prize with a link to `AI_SHOWCASE.md`
+- [ ] Take the online demo down when judging ends: section 6 of the data license ends the permission then
 
-评分有五项，权重相同：技术实现（含 JetBrains 工具的使用）、设计、潜在影响、创意质量、展示。
+Riot policies (summarized by an agent; the original text decides):
+- The [developer policy](https://developer.riotgames.com/policies/general) says all products must be registered. It is not clear if that covers a product without Riot's API. Registering is the safe choice.
+- Portraits: the developer policy allows Data Dragon in products and their marketing. The [fan project policy](https://www.riotgames.com/en/legal) is stricter, and the two do not fully agree. Neither says directly whether portraits may appear in a video. We keep them for now and ask when registering. `SHOW_PORTRAITS` in `common.js` turns them off.
+- No Riot logos or trademarks in the video, the pages, the project name or the address.
+- Each policy asks for its own notice. Both are at the bottom of the pages and in the README.

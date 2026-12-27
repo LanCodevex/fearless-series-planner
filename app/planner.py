@@ -1,26 +1,27 @@
-"""系列赛中途：每名选手的常用英雄，以及打过的系列赛里每局谁用了什么。
+"""During a series: every player's regular champions, and who used what in each played game.
 
-规则见 docs/02-series-planner.md 和 docs/03-use-save-ban.md。哪些英雄已用掉由网页计算，这样点一下就能马上更新。
+Rules: docs/02-series-planner.md and docs/03-use-save-ban.md. The page itself works out which champions
+are used up, so a click updates it at once.
 """
 from collections import Counter
 
 from app.positions import ROLES
 
-REGULAR_MIN_GAMES = 3  # 至少用过几局才算“常用英雄”，只在这里改
-SMALL_SAMPLE_GAMES = 30  # 总局数少于这个数就提示样本少
-STALE_MONTHS = 3  # 超过几个月没用就标出来
-HOME_TEAM_ID = "47351"  # Cloud9：默认打开它最近的系列赛，并放在左边
+REGULAR_MIN_GAMES = 3  # games needed to count as a regular pick; change it only here
+SMALL_SAMPLE_GAMES = 30  # fewer games than this are marked as a small sample
+STALE_MONTHS = 3  # a champion not played for longer than this is marked
+HOME_TEAM_ID = "47351"  # Cloud9: its latest series opens first, and it is shown first
 
-# 对位影响大、默认突出的位置，和互相牵动的位置。来自用户的判断，见 docs/03-use-save-ban.md。
-# 上单和 AD 谁更重要，看队伍打哪种体系，教练可以一键切换。
+# Roles that stand out by default, and roles that affect each other. The author's judgment, see docs/03-use-save-ban.md.
+# Whether top or bot matters more depends on how the team plays, so the coach can switch with one click.
 FOCUS_PRESETS = [
     {"label": "Top side", "roles": ["Top", "Jungle", "Mid"]},
     {"label": "Bot side", "roles": ["Jungle", "Mid", "Bot", "Support"]},
 ]
-FOCUS_ROLES = FOCUS_PRESETS[1]["roles"]  # 默认
+FOCUS_ROLES = FOCUS_PRESETS[1]["roles"]  # default
 LINKED_ROLES = [["Jungle", "Mid"], ["Bot", "Support"]]
 
-# 用户确认过的组合，只在这里加。每个位置列出的英雄会两两搭配。
+# Pairs confirmed by the author; add them only here. Every champion listed for one role is paired with every one of the other.
 COMBOS = [
     {"label": "Side-lane picks", "champions": {"Mid": ["Ryze"], "Jungle": ["Nocturne", "Pantheon"]}},
     {"label": "Bot lane pair", "champions": {"Bot": ["Ashe"], "Support": ["Seraphine"]}},
@@ -29,7 +30,7 @@ COMBOS = [
     {"label": "Bot lane pair", "champions": {"Bot": ["Yunara"], "Support": ["Lulu"]}},
 ]
 
-# 比赛数据里没人用过的英雄，手工补上，这样真实比赛中选到时也能搜到。出了新英雄加在这里。
+# Champions nobody used in the match data, added by hand so they can still be found. Add new champions here.
 EXTRA_CHAMPIONS = [
     "Akshan", "Bel'Veth", "Briar", "Evelynn", "Fizz", "Graves", "Heimerdinger", "Illaoi",
     "Katarina", "Kayle", "Kayn", "Master Yi", "Nunu & Willump", "Rengar", "Samira", "Shaco",
@@ -42,7 +43,7 @@ def all_champions(data):
 
 
 def list_series(data):
-    """所有打过的系列赛，最近的在前。"""
+    """All played series, latest first."""
     series = {}
     for game in data["games"]:
         entry = series.setdefault(game["series_id"], {
@@ -64,7 +65,7 @@ def home_first(teams):
 
 
 def series_detail(data, series_id):
-    """一场系列赛每局双方的首发和英雄；没有这场就返回 None。"""
+    """Both teams' players and champions in every game of a series, or None if there is no such series."""
     info = next((s for s in list_series(data) if s["id"] == series_id), None)
     if info is None:
         return None
@@ -88,9 +89,9 @@ def series_detail(data, series_id):
 
 
 def team_players(data, team_id, before=None):
-    """每个位置的选手和常用英雄，最近上场的在前。before 当天的比赛不算。"""
+    """Players and their champions by role, latest to play first. Matches on the `before` day do not count."""
     players = {}
-    for order, game in enumerate(data["games"]):  # 已按时间排好
+    for order, game in enumerate(data["games"]):  # already in time order
         if before and game["date"] >= before:
             continue
         for team in game["teams"]:
@@ -102,7 +103,7 @@ def team_players(data, team_id, before=None):
                 entry.update(name=p["name"], last=order)
                 entry["champions"][p["champion"]] += 1
                 entry["wins"][p["champion"]] += game["winner"] == team_id
-                entry["dates"][p["champion"]] = game["date"]  # 按时间排好，留下的是最近一次
+                entry["dates"][p["champion"]] = game["date"]  # in time order, so the latest date stays
 
     result = {role: [] for role in ROLES}
     for (role, player_id), entry in sorted(players.items(), key=lambda x: -x[1]["last"]):
@@ -121,7 +122,7 @@ def team_players(data, team_id, before=None):
 
 
 def pairs_together(data, team_id, before=None):
-    """COMBOS 里的组合，每两名队友在同一局里一起用过几次。before 当天的比赛不算。"""
+    """How often two teammates used a pair from COMBOS in the same game. Matches on the `before` day do not count."""
     wanted = {
         (role_a, a, role_b, b)
         for combo in COMBOS
@@ -144,7 +145,7 @@ def pairs_together(data, team_id, before=None):
 
 
 def bans_against(data, team_id, before=None):
-    """对手在这支战队的比赛里禁过什么、各多少局。before 当天的比赛不算。"""
+    """What opponents banned against this team, and in how many games. Matches on the `before` day do not count."""
     games, counts = 0, Counter()
     for game in data["games"]:
         if (before and game["date"] >= before) or all(t["team_id"] != team_id for t in game["teams"]):
@@ -156,7 +157,7 @@ def bans_against(data, team_id, before=None):
 
 
 def pick_kind(player, champion):
-    """这次选择在开局前的记录里算哪一类：regular、occasional 或 new（没用过）。"""
+    """What this pick was on the record before the series: regular, occasional or new (never used)."""
     for kind in ("regular", "occasional"):
         if any(c["name"] == champion for c in player[kind]):
             return kind
@@ -164,7 +165,7 @@ def pick_kind(player, champion):
 
 
 def role_champions(data, before):
-    """{位置: {选手: 用过的英雄和局数}}，所有战队，只算 before 之前的比赛。"""
+    """{role: {player: champions and games}} for all teams, only matches before `before`."""
     result = {role: {} for role in ROLES}
     for game in data["games"]:
         if game["date"] >= before:
@@ -176,15 +177,15 @@ def role_champions(data, before):
 
 
 def track_record(data):
-    """每次实际选择和开局前记录的对照。只算开局前至少有 SMALL_SAMPLE_GAMES 局的选手。
+    """Compares every real pick with the record before the series, for players with at least SMALL_SAMPLE_GAMES games.
 
-    规则见 docs/04-check-against-history.md。
+    Rules: docs/04-check-against-history.md.
     """
     counts = {"all": Counter(), "game": {}, "role": {role: Counter() for role in ROLES}}
     excluded, misses = 0, []
     listed = still_open = same_length = 0
     seen = {"series": set(), "players": set(), "teams": set()}
-    for series in list_series(data):  # 最近的在前
+    for series in list_series(data):  # latest first
         detail = series_detail(data, series["id"])
         pools = {t["id"]: team_players(data, t["id"], series["date"]) for t in series["teams"]}
         by_role = role_champions(data, series["date"])
@@ -205,7 +206,7 @@ def track_record(data):
                     names = {c["name"] for c in player["regular"] + player["occasional"]}
                     listed += len(names)
                     still_open += len(names - gone)
-                    # 对比用：同位置其他选手最常用的英雄，列同样多个，能不能也包含这次选择
+                    # For comparison: would an equally long list of other players' most used champions in this role also hold the pick?
                     others = Counter()
                     for player_id, champions in by_role[role].items():
                         if player_id != pick["player_id"]:

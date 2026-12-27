@@ -1,76 +1,76 @@
-# 任务 2：系列赛打到一半，双方每个位置还剩哪些常用英雄
+# Task 2: Halfway through a series, which regular champions are left?
 
-## 目标
-教练在第 N 局开始前打开网页，一眼看出：前几局用掉了哪些英雄，双方每名选手的常用英雄还剩哪几个。
+## Goal
+A coach opens the page before game N and sees at once which champions earlier games used up, and which regular champions every player still has.
 
-这是整个项目的主页面。任务 1 的页面保留，两个页面能互相切换。
+This is the main page of the project. The page from task 1 stays, and the two link to each other.
 
-## 规则
-- Fearless：前几局**任何一方选过**的英雄，双方在这个系列赛剩下的局里都不能再选。
-- 禁用只管一局，不会带到下一局。所以这一页**不算禁用**，页面上要写明“Bans are not included”。
-- 已核实：2026 年 LCS 的 75 个系列赛里，没有英雄在同一系列赛里被选过两次。
+## Rules
+- Fearless: a champion **picked by either team** in an earlier game cannot be picked by anyone for the rest of the series.
+- A ban lasts one game and does not carry over. So this page **does not count bans**, and says "Bans are not included".
+- Checked: in all 75 LCS series of 2026, no champion was picked twice in the same series.
 
-## 做什么
+## What to do
 
-### 1. 载入一场打过的系列赛
-- 选一场 LCS 2026 系列赛（显示日期和两队），再选第几局开始前。只能选这场实际打过的局数。
-- 自动填入前几局双方用过的英雄，并标明是哪一局、哪一方用的。
-- 选手显示那一局实际上场的人。
+### 1. Load a played series
+- Choose an LCS 2026 series (date and teams are shown), then the game to stand before. Only games that were really played can be chosen.
+- Fill in the champions both teams used in earlier games, with the game and the team.
+- Show the players who really played that game.
 
-### 2. 自己设定一场系列赛
-- 选两支战队，可选截止日期；不填就用全年数据。
-- 选手默认是截止日期前最近一次上场的人。同一位置有多人时可以换。
-- 用过的英雄可以打字搜索添加，也可以随时去掉。
+### 2. Set up your own series
+- Choose two teams, and a cutoff date if wanted. Without a date, the full year counts.
+- By default, the player who played most recently before the date. Where a role has several players, they can be switched.
+- Used champions can be added by typing, and removed at any time.
 
-### 3. 试一试“如果”
-- 点选手名下的英雄，就把它标成已用；再点一次恢复。双方的剩余数量马上更新。
-- 载入的系列赛被改动后，要显示“Edited”，并能一键恢复成实际情况。
+### 3. Try "what if"
+- Click a champion under a player to mark it as used; click again to undo. Both teams' numbers update at once.
+- When a loaded series was changed, show "Edited" and offer one click back to the real picks.
 
-### 4. 显示结果
-- 两队上下或左右对照，每队五个位置：Top / Jungle / Mid / Bot / Support。
-- 每名选手显示：名字、统计用的总局数、`Regular picks left: 6 of 10`。
-- 常用英雄全部列出并带局数。已用掉的留在原处，用划线或变淡表示，写上是第几局用的，不要直接消失。
-- 用过 1–2 局的英雄放在下面的“Played 1–2 times”里，同样分出已用和未用。
+### 4. The result
+- The two teams side by side or one above the other, five roles each: Top / Jungle / Mid / Bot / Support.
+- Each player shows: name, total games counted, and `Regular picks left: 6 of 10`.
+- All regular champions are listed with games. Used ones stay in place, crossed out or faded, with the game that used them. They do not just disappear.
+- Champions played 1–2 times go below under "Played 1–2 times", also split into used and open.
 
-## 怎么统计
-- **常用英雄**：这名选手在这支战队的 LCS 2026 比赛里用过至少 3 局。3 只写在代码的一个地方，方便以后改。
-- **只用这场系列赛当天之前的比赛**，不含当天。正在看的这场系列赛自己的比赛不能算进常用英雄。
-- 局数不到 30 的选手要显示样本少的提示，例如 `Only 20 games on record`。
-- 一个常用英雄都不剩时，显示 `0 of 2`，同时列出玩过 1–2 局、还能用的英雄。不能写“英雄池空了”。
+## How it is counted
+- **Regular champion**: used by this player in at least 3 LCS 2026 games for this team. The number 3 is written in one place only.
+- **Only matches before the day of this series** count, not the day itself. The series on screen never counts towards its own numbers.
+- Players with fewer than 30 games get a note, such as `Only 20 games on record`.
+- With no regular champion left, show `0 of 2` and list the champions played 1–2 times that are still open. Never write "the pool is empty".
 
-## 这次不做
-禁用、推荐该选什么、胜率、一个英雄打多个位置。发现值得做的，最后列出来就行。
+## Not this time
+Bans, suggestions, win rates, one champion in several roles. Anything else worth doing is only listed at the end.
 
-## 完成标准
-“剩 / 总”指还没用掉的常用英雄数 / 常用英雄总数。
+## Numbers to check
+"Left / total" is regular champions not used yet / all regular champions.
 
-**A. 9 月 19 日 Cloud9 对 LYON（系列赛 3000372），第 3 局开始前**，已用 20 个英雄：
+**A. September 19, Cloud9 vs LYON (series 3000372), before game 3**, 20 champions used:
 
-| 位置 | Cloud9 | 剩 / 总 | LYON | 剩 / 总 |
+| Role | Cloud9 | Left / total | LYON | Left / total |
 |---|---|---|---|---|
-| Top | Thanatos（66 局） | 5 / 7 | Dhokla（50 局） | 3 / 5 |
-| Jungle | Blaber（66 局） | 8 / 10 | Inspired（53 局） | 5 / 8 |
-| Mid | Loki（20 局） | 3 / 4 | Saint（53 局） | 8 / 10 |
-| Bot | Tactical（20 局） | 0 / 2 | Berserker（53 局） | 6 / 10 |
-| Support | Vulcan（66 局） | 5 / 9 | Isles（53 局） | 5 / 8 |
+| Top | Thanatos (66 games) | 5 / 7 | Dhokla (50 games) | 3 / 5 |
+| Jungle | Blaber (66 games) | 8 / 10 | Inspired (53 games) | 5 / 8 |
+| Mid | Loki (20 games) | 3 / 4 | Saint (53 games) | 8 / 10 |
+| Bot | Tactical (20 games) | 0 / 2 | Berserker (53 games) | 6 / 10 |
+| Support | Vulcan (66 games) | 5 / 9 | Isles (53 games) | 5 / 8 |
 
-- Berserker 还剩：Ashe、Caitlyn、Lucian、Aphelios、Corki、Sivir。
-- Tactical 的 Ezreal、Kalista 都用掉了，但下面要列出他玩过 1–2 局、还能用的：Caitlyn、Ziggs、Ashe、Cassiopeia、Lucian、Viktor。
+- Berserker still has: Ashe, Caitlyn, Lucian, Aphelios, Corki, Sivir.
+- Tactical's Ezreal and Kalista are both used up, but the champions played 1–2 times that are still open must be listed: Caitlyn, Ziggs, Ashe, Cassiopeia, Lucian, Viktor.
 
-**B. 10 月 3 日 Cloud9 对 LYON（系列赛 3000378），第 4 局开始前**，已用 30 个英雄：
+**B. October 3, Cloud9 vs LYON (series 3000378), before game 4**, 30 champions used:
 
-| 位置 | Cloud9 | 剩 / 总 | LYON | 剩 / 总 |
+| Role | Cloud9 | Left / total | LYON | Left / total |
 |---|---|---|---|---|
-| Top | Thanatos（74 局） | 2 / 7 | Dhokla（54 局） | 1 / 5 |
-| Jungle | Blaber（74 局） | 8 / 11 | Inspired（57 局） | 8 / 9 |
-| Mid | Loki（28 局） | 3 / 6 | Saint（57 局） | 6 / 10 |
-| Bot | Tactical（28 局） | 3 / 4 | Berserker（57 局） | 5 / 10 |
-| Support | Vulcan（74 局） | 5 / 9 | Isles（57 局） | 5 / 9 |
+| Top | Thanatos (74 games) | 2 / 7 | Dhokla (54 games) | 1 / 5 |
+| Jungle | Blaber (74 games) | 8 / 11 | Inspired (57 games) | 8 / 9 |
+| Mid | Loki (28 games) | 3 / 6 | Saint (57 games) | 6 / 10 |
+| Bot | Tactical (28 games) | 3 / 4 | Berserker (57 games) | 5 / 10 |
+| Support | Vulcan (74 games) | 5 / 9 | Isles (57 games) | 5 / 9 |
 
-- Dhokla 只剩 Renekton；Vi 双方打野都还能用。
+- Dhokla has only Renekton left. Vi is still open for both junglers.
 
-**C. 操作**
-- 在 A 的画面里把 Ashe 标成已用：Berserker 变成 5 / 10，Tactical 的 Ashe 也变成已用，页面显示“Edited”。恢复后回到 6 / 10。
-- 自己设定 Cloud9 对 LYON、截止日期 9 月 19 日、不填已用英雄，十名选手的局数和常用英雄总数与 A 相同。
-- 刷新网页后，选好的系列赛和局数还在。
-- 任务 1 的页面和测试仍然正常；`git status` 里看不到数据或缓存文件。
+**C. Using it**
+- On screen A, mark Ashe as used: Berserker becomes 5 / 10, Tactical's Ashe is also used, and the page shows "Edited". After restoring, it is 6 / 10 again.
+- Own setup, Cloud9 vs LYON, cutoff September 19, no used champions: the games and regular champions of all ten players match A.
+- After a refresh, the chosen series and game are still there.
+- The page and tests from task 1 still work; `git status` shows no data or cache files.

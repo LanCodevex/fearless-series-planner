@@ -1,4 +1,4 @@
-"""对照 docs/02-series-planner.md 的完成标准 A、B。运行：.venv\\Scripts\\python -m unittest"""
+"""Checks A and B in docs/02-series-planner.md. Run: .venv\\Scripts\\python -m unittest"""
 import unittest
 from collections import Counter
 
@@ -14,7 +14,7 @@ class Task2(unittest.TestCase):
         cls.data = load_cache()
 
     def before_game(self, series_id, number):
-        """返回 (已用英雄, {队: {位置: (选手, 局数, 剩, 总)}}, {选手: 数据})。"""
+        """Returns (used champions, {team: {role: (player, games, left, total)}}, {player: data})."""
         series = series_detail(self.data, series_id)
         used = {p["champion"] for g in series["games"] if g["number"] < number
                 for lineup in g["lineups"].values() for p in lineup.values()}

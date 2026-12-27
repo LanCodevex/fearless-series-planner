@@ -1,11 +1,11 @@
-"""从缓存统计一支战队每个位置、每名选手用过的英雄。"""
+"""Counts the champions each player of a team used, by role, from the cache."""
 from collections import Counter
 
 from app.positions import ROLES
 
 
 def list_teams(data):
-    """名字用最近一次出现的；按局数从多到少排。"""
+    """Uses the latest team name. Most games first."""
     names, games = {}, Counter()
     for game in data["games"]:
         for team in game["teams"]:
@@ -16,8 +16,8 @@ def list_teams(data):
 
 
 def team_pool(data, team_id, before=None):
-    """before: 'YYYY-MM-DD'，只统计这一天之前的比赛（不含当天）。"""
-    players = {}  # (位置, 选手 id) -> 统计
+    """before: 'YYYY-MM-DD'. Only matches before that day count, not the day itself."""
+    players = {}  # (role, player id) -> counts
     dates = []
     for game in data["games"]:
         if before and game["date"] >= before:
@@ -53,7 +53,7 @@ def team_pool(data, team_id, before=None):
                     {"name": name, "games": n, "share": n / total} for name, n in champions
                 ],
             })
-        # 最近上场的排最前（换人后先看现役选手），同一天的再比局数
+        # Latest to play comes first, so current players lead after a change; then by games
         rows.sort(key=lambda p: (p["last"], p["games"]), reverse=True)
         roles.append({"role": role, "players": rows})
 

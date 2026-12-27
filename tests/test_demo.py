@@ -1,4 +1,4 @@
-"""检查在线演示只包含说好的内容，见 docs/07-online-demo.md。运行：.venv\\Scripts\\python -m unittest"""
+"""Checks that the online demo holds only what was agreed, see docs/07-online-demo.md. Run: .venv\\Scripts\\python -m unittest"""
 import json
 import tempfile
 import unittest
@@ -26,7 +26,7 @@ class Demo(unittest.TestCase):
                 self.assertNotIn(json.dumps(team["name"]), text)
 
     def test_checked_numbers(self):
-        """和 docs/03、docs/04 里核对过的数字一致。"""
+        """The same numbers as checked in docs/03 and docs/04."""
         def regular(team, role, before):
             return len(self.answers[f"/api/planner/teams/{team}?before={before}"][role][0]["regular"])
         self.assertEqual(regular("47351", "Bot", "2026-10-03"), 4)

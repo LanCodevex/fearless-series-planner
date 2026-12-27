@@ -1,4 +1,4 @@
-"""网页后端。用项目根目录的 run.py 启动。"""
+"""The web server. Start it with run.py in the project folder."""
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -92,7 +92,7 @@ def get_bans_against(team_id: str, before: date | None = None):
 
 @app.middleware("http")
 async def always_check_for_new_files(request, call_next):
-    """改了网页文件后，浏览器刷新就能看到，不会继续用旧的。"""
+    """A refresh always shows the latest page files, never old copies."""
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-cache"
     return response

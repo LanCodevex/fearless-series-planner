@@ -33,7 +33,7 @@ Every task followed the same steps:
 
 Two files keep this going from one conversation to the next. [`AGENTS.md`](AGENTS.md) holds the standing rules, such as "never commit match data" and "show the number of games behind every statistic". [`docs/00-plan.md`](docs/00-plan.md) holds the decisions, the progress and the known weak points, so a new conversation can start where the last one stopped.
 
-The notes are in Chinese, the author's language. Working in that language is part of why someone without a programming background could stay in charge.
+The conversations were in Chinese, the author's language. The notes were first written in Chinese too, and translated into English on December 27 so that everyone can read them. The Chinese versions are in the earlier commits. Working in their own language is part of why someone without a programming background could stay in charge.
 
 ## Three examples
 
@@ -74,7 +74,7 @@ The agent opened the pages in a browser and measured them. One example from [`do
 |---|---|
 | The standing rules for the agent | [`AGENTS.md`](AGENTS.md) |
 | Plan, decisions and progress | [`docs/00-plan.md`](docs/00-plan.md) |
-| One note per task, 1 to 10 | [`docs/`](docs/) |
+| The notes for tasks 1 to 10 | [`docs/`](docs/) |
 | Tests against the numbers in the notes | [`tests/`](tests/) |
-| How the work moved forward | The Git history |
+| How the work moved forward | The Git history (the first commit messages are in Chinese) |
 | The method behind the numbers | [`METHODOLOGY.md`](METHODOLOGY.md) |

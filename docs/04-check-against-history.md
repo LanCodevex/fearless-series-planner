@@ -1,73 +1,73 @@
-# 任务 4：用打过的比赛检验
+# Task 4: Check it against played matches
 
-状态：完成（2026-12-26），标准 A、B、C 已核对，并请没参与的 agent 审查、改过一轮。
+Status: done (2026-12-26). Checks A, B and C passed. Reviewed by an agent that did not build it, then one round of changes.
 
-## 目标
-让教练和评委看到这个工具有多可信：每局开始前它列出的英雄，和选手后来真的拿了什么，对得上多少。
-对上的和没对上的都列出来。
+## Goal
+Let coaches and judges see how far the tool can be trusted: how well do the champions listed before each game match what the player then picked?
+List both the matches and the misses.
 
-## 检验什么
-工具不建议禁谁、选谁，所以检验的不是“建议对不对”，而是**它列出的英雄池能不能覆盖实际的选择**。
-每名选手每局的实际选择，按开局前的记录分成三类：
+## What is checked
+The tool does not advise bans or picks, so there is no "right advice" to check. We check **whether the listed champion pool covers the real pick**.
+Each real pick falls into one of three kinds, by the record before the series:
 
-| 类别 | 意思 | 页面文字 |
+| Kind | Meaning | Text on the page |
 |---|---|---|
-| 常用 | 之前用过至少 3 局 | `Regular pick` |
-| 用过 | 之前用过 1–2 局 | `Played 1–2 times` |
-| 没料到 | 之前在这支战队的 LCS 2026 比赛里没用过 | `Not on record` |
+| Regular | Used in at least 3 games before | `Regular pick` |
+| Played | Used in 1–2 games before | `Played 1–2 times` |
+| Not expected | Never used before for this team in LCS 2026 | `Not on record` |
 
-前两类工具都列了出来，第三类是它看不到的。
-开局前一局记录都没有的选手单独写 `No games on record yet`，那是新选手，不算没料到。
+The tool lists the first two kinds. It cannot see the third.
+A player with no earlier games at all gets `No games on record yet`. That is a new player, not a miss.
 
-## 重要发现：84% 不能当卖点
-全年有 555 / 661（84%）的选择在选手自己的名单里。但用同位置**其他选手**最常用的英雄列一张同样长的名单，也能盖住约 84%（并列英雄怎么排会影响结果，范围 544–563 次）。
-名单平均有 15 个英雄，去掉已用和当局禁用后约剩 11 个。所以名单说明的是“选手用过什么”，不能预测下一手。页面上直接写出了这个对比，视频和英文说明也不要把 84% 说成准确率。
+## Important: 84% is not a selling point
+Over the year, 555 of 661 picks (84%) were on the player's own list. But a list of the same length, made of the champions **other players** in that role used most, also covers about 84% (544–563 picks, depending on how ties are ordered).
+A list holds 15 champions on average, and about 11 after removing used and banned ones. So the list shows what a player has used. It does not predict the next pick. The page says this directly, and the video and English texts must not call 84% accuracy.
 
-## 做什么
+## What to do
 
-### 1. 单局对照（放在现有主页面）
-- 载入打过的系列赛时，多一个按钮 `Show actual picks`，默认不显示，先让人看开局前的样子。
-- 按下后，每名选手旁边写出这局实际用的英雄和类别，例如 `Picked Garen: not on record`。实际用的英雄在列表里时，同时标出来。
-- 上方一行小结，例如 `Game 4: 4 regular, 3 played 1–2 times, 3 not on record`。
-- 换到另一局时自动收起。
+### 1. One game (on the main page)
+- A loaded series gets the button `Show actual picks`, off by default, so people first see the state before the game.
+- When pressed, each player shows the real pick and its kind, such as `Picked Garen: not on record`. If the champion is in the list, it is marked there too.
+- One line at the top sums it up, such as `Game 4: 4 regular, 3 played 1–2 times, 3 not on record`.
+- It closes when the game changes.
 
-### 2. 全年对照（新的一页 `Track record`）
-- 三类占比，并按第几局、按位置分开。写明只有 75 个系列赛里的 32 个、29 名选手、6 支战队够 30 局记录。
-- 只算开局前至少有 30 局记录的选手，写明排除了多少，因为赛季初没有记录可看。
-- 每个数字都带样本数。样本不到 30 的写明样本少。
-- 列出“没料到”的全部例子：日期、第几局、选手、英雄，点一下能打开那一局，并跳到那名选手。
+### 2. The whole year (new page `Track record`)
+- The shares of the three kinds, by game number and by role. It says that only 32 of the 75 series, 29 players and 6 teams have the 30 games needed.
+- Only players with at least 30 games before the series count, because there is no record at the start of the season. The number left out is shown.
+- Every number shows its sample. Below 30, it says the sample is small.
+- Lists every pick that was not expected: date, game, player, champion. A click opens that game and jumps to that player.
 
-## 规则
-- 只用那场系列赛当天之前的比赛，不含当天，和任务 2 一样。
-- 不写“因为选了 X 所以赢了”，不把胜负和类别放在一起比。
-- 不为了数字好看去改“3 局”或“30 局”的标准。
+## Rules
+- Only matches before the day of the series, not the day itself, as in task 2.
+- Never write "they won because they picked X", and do not compare results with the kinds.
+- Do not change the limits of 3 or 30 games to make the numbers look better.
 
-## 这次不做
-检验禁用是否值得、预测下一手、胜率。这些需要判断因果，现有数据做不到。
+## Not this time
+Whether a ban was worth it, predicting the next pick, win rates. These need cause and effect, which the data cannot show.
 
-## 完成标准
+## Numbers to check
 
-**A. 全年，开局前至少 30 局记录的选手**：共 661 次选择（总共 2120 次，排除 1459 次）。
+**A. The whole year, players with at least 30 earlier games**: 661 picks (2120 in total, 1459 left out).
 
-| | 次数 | 常用 | 用过 | 没料到 |
+| | Picks | Regular | Played | Not expected |
 |---|---|---|---|---|
-| 全部 | 661 | 353（53%） | 202（31%） | 106（16%） |
-| 第 1 局 | 218 | 131（60%） | 57（26%） | 30（14%） |
-| 第 2 局 | 218 | 118（54%） | 69（32%） | 31（14%） |
-| 第 3 局 | 148 | 72（49%） | 46（31%） | 30（20%） |
-| 第 4 局 | 57 | 28（49%） | 20（35%） | 9（16%） |
-| 第 5 局 | 20（样本少） | 4（20%） | 10（50%） | 6（30%） |
+| All | 661 | 353 (53%) | 202 (31%) | 106 (16%) |
+| Game 1 | 218 | 131 (60%) | 57 (26%) | 30 (14%) |
+| Game 2 | 218 | 118 (54%) | 69 (32%) | 31 (14%) |
+| Game 3 | 148 | 72 (49%) | 46 (31%) | 30 (20%) |
+| Game 4 | 57 | 28 (49%) | 20 (35%) | 9 (16%) |
+| Game 5 | 20 (small sample) | 4 (20%) | 10 (50%) | 6 (30%) |
 
-**B. 两场主案例**，十名选手全算，各 40 次选择：
+**B. The two main series**, all ten players, 40 picks each:
 
-| 系列赛 | 常用 | 用过 | 没料到 |
+| Series | Regular | Played | Not expected |
 |---|---|---|---|
-| 9 月 19 日（3000372） | 19 | 16 | 5：Kalista、Skarner、Jayce（LYON），Kennen、Corki（Cloud9） |
-| 10 月 3 日（3000378） | 21 | 12 | 7：Syndra、Kha'Zix、Qiyana、Garen（LYON），Vex、Taliyah、Aphelios（Cloud9） |
+| September 19 (3000372) | 19 | 16 | 5: Kalista, Skarner, Jayce (LYON), Kennen, Corki (Cloud9) |
+| October 3 (3000378) | 21 | 12 | 7: Syndra, Kha'Zix, Qiyana, Garen (LYON), Vex, Taliyah, Aphelios (Cloud9) |
 
-- 10 月 3 日第 4 局：4 个常用、3 个用过、3 个没料到。
+- October 3, game 4: 4 regular, 3 played, 3 not expected.
 
-**C. 操作**
-- `Show actual picks` 默认关闭；换局后收起。
-- 改动过已用英雄时，对照仍按实际比赛计算，不受改动影响。
-- 任务 1–3 的测试仍然通过；`git status` 里看不到数据或缓存。
+**C. Using it**
+- `Show actual picks` is off by default and closes when the game changes.
+- When used champions were edited, the comparison still follows the real match.
+- The tests of tasks 1–3 still pass; `git status` shows no data or cache files.

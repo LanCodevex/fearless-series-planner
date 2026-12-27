@@ -1,85 +1,85 @@
-# 任务 6：界面打磨
+# Task 6: Polishing the pages
 
-状态：界面已改完（2026-12-26），请没参与的 agent 审查、改过一轮。试用还没做。
+Status: the pages are done (2026-12-26). Reviewed by an agent that did not build them, then one round of changes. Trying it with players has not happened yet.
 
-## 目标
-教练打开主页面，不用滚动就能看到重点选手。评委从决赛页点进来，不会觉得前后矛盾。
-只改排版和操作，不改任何统计方法和数字。
+## Goal
+A coach opens the main page and sees the key players without scrolling. A judge who comes from the final page does not find a contradiction.
+Only layout and controls change, no method and no number.
 
-## 实际看到的（2026-12-26，Chrome，电脑 1440×900、手机宽 390）
+## What we saw (2026-12-26, Chrome, computer 1440×900, phone width 390)
 
-| 页面 | 情况 |
+| Page | State |
 |---|---|
-| Series planner | 问题最多。10 月 3 日第 4 局载入禁用并显示实际选择后，选手列表从 703 像素处才开始，第一屏里只看得到变淡的上单 |
-| Champion pools | 电脑上清楚，不改。没看手机 |
-| Track record | 电脑上清楚。手机上例子表宽 681，屏幕只给 358，后两列看不到 |
-| Worlds final | 电脑和手机都正常，手机没有横向溢出。问题在和主页面的衔接 |
+| Series planner | Most problems. On October 3, game 4, with bans loaded and real picks shown, the player list starts at 703 pixels, and the first screen shows only the faded top role |
+| Champion pools | Clear on a computer, no change. Not checked on a phone |
+| Track record | Clear on a computer. On a phone the examples table is 681 wide and the screen gives 358, so the last two columns are hidden |
+| Worlds final | Fine on both, no sideways overflow on a phone. The problem is the link to the main page |
 
-`00-plan.md` 里的疑点“从 Track record 点进选手没有蓝框”：这次看到了蓝框，位置也对，不用改。
+`00-plan.md` had a doubt that a jump from Track record to a player showed no blue frame. This time the frame was there, in the right place, so nothing to change.
 
-## 改什么（按重要程度排）
+## What to change (most important first)
 
-### 1. 主页面上方压缩
-- **原因：** 最重要的内容是“还剩哪些英雄”，现在被设置和按钮挤到了下面。
-- `Play through`、`Load actual bans`、`Show actual picks`、`Find a champion` 放进同一行。
-- 已用英雄和禁用保留，全部看得见，但合成一张紧凑的表：每局一行，禁用接在最后一行，队名只写一次。
-- 长说明缩成一句 `Click a champion to compare banning it with letting it be picked.`，`Regular picks` 的定义移到列表下方。
-- 两队的位置数字排成一样的格式，不再一队换行、一队不换行。
+### 1. Shorten the top of the main page
+- **Why:** the most important content is "which champions are left", and settings and buttons pushed it down.
+- Put `Play through`, `Load actual bans`, `Show actual picks` and `Find a champion` on one row.
+- Keep used champions and bans fully visible, but in one compact table: one row per game, bans at the end of the last row, team names only once.
+- Shorten the long explanation to `Click a champion to compare banning it with letting it be picked.` and move the meaning of `Regular picks` below the list.
+- Give both teams' numbers the same layout.
 
-### 2. 非重点位置收窄
-- **原因：** 上单变淡表示“先不看”，却占着第一行、约 250 像素高。
-- 顺序不变，仍是上、野、中、下、辅。非重点位置只留选手名、局数、剩余数量和常用英雄，仍是变淡的样子。
-- `Played 1–2 times` 收起来，写成按钮，例如 `+ 14 played 1–2 times`，点一下展开。
-- 显示实际选择时，`Picked …` 照常显示。从 `Track record` 点进这名选手时自动展开。
-- **和以前的决定有出入：** `03-use-save-ban.md` 写的是“变淡但仍看得清，不隐藏”。这样改会把用过 1–2 次的英雄收起来，需要用户同意。
+### 2. Make roles outside the focus smaller
+- **Why:** a faded top role means "not now", yet it took the first row and about 250 pixels.
+- The order stays top, jungle, mid, bot, support. Roles outside the focus keep only the name, games, number left and regular champions, still faded.
+- `Played 1–2 times` folds into a button, such as `+ 14 played 1–2 times`, and opens with a click.
+- With real picks shown, `Picked …` still appears. A jump from `Track record` opens that player.
+- **This differs from an earlier decision:** `03-use-save-ban.md` said "faded but readable, not hidden". This hides champions played 1–2 times, so the author must agree.
 
-### 3. 决赛页和主页面的衔接
-- **原因：** 决赛页刚讲完 BLG 把资源给上中野，点进主页面却突出下路，没有任何解释。
-- 默认仍是 `Bot side`，这是用户的决定，不改。
-- 在 `Our read` 后面、进入按钮旁边加一句：`In our read, BLG played through top side. The planner opens on Bot side; switch it with Play through.`
-- 电脑上标题放宽，尽量排成一行。
+### 3. From the final to the main page
+- **Why:** the final has just explained how BLG gave resources to top, jungle and mid. The main page then highlights bot, with no explanation.
+- The default stays `Bot side`, as the author decided.
+- After `Our read`, beside the button, add: `In our read, BLG played through top side. The planner opens on Bot side; switch it with Play through.`
+- Widen the title on a computer so that it fits on one line if possible.
 
-### 4. `Your own setup` 加赛制和第几局
-- **原因：** 这是教练准备下一场比赛时真正会用的模式，现在它不知道是第几局，只能写 `Later games, if any`。
-- 加 `BO3 / BO5` 和 `Before game 1–5`，默认 BO5 第 1 局。刷新后还在。
-- 最后一局写 `This is the last game, so nothing carries over.`，其他局写 `Later games`。
-- 标题写成 `0 of 10 used champions marked`（第 2 局前应有 10 个），提醒教练还没填完，但不阻止操作。
-- 换局时，已用英雄保留，禁用清空，和打过的系列赛一致。
+### 4. Series length and game number in `Your own setup`
+- **Why:** this is the mode a coach would use for the next match. It does not know which game it is, so it can only say `Later games, if any`.
+- Add `BO3 / BO5` and `Before game 1–5`, with BO5 game 1 as the default. They stay after a refresh.
+- The last game says `This is the last game, so nothing carries over.` The others say `Later games`.
+- The title says `0 of 10 used champions marked` (10 are expected before game 2), to remind the coach without blocking anything.
+- Changing the game keeps used champions and clears bans, the same as for played series.
 
-### 5. 手机宽度
-- **原因：** 评委可能用手机点开链接，但多数会用电脑，所以排最后。时间不够先减这一项。
-- 主页面：所有位置的 `Played 1–2 times` 默认收起，用第 2 项的同一个按钮。
-- `Track record` 例子表：每条改成两行，不用横着滑。
-- 顶部四个页面的链接排成一行。
+### 5. Phone width
+- **Why:** judges may open the link on a phone, but most will use a computer, so this comes last and can be dropped first.
+- Main page: `Played 1–2 times` starts folded in every role, with the button from item 2.
+- `Track record` examples: two lines each, no sideways scrolling.
+- The four page links at the top fit on one line.
 
-## 这次不做
-换配色或整体风格、英雄头像、新的统计、`Champion pools` 改版。
+## Not this time
+New colors or style, champion portraits, new statistics, a new `Champion pools` page.
 
-## 完成标准
-- 1440×900，10 月 3 日第 4 局，载入禁用并显示实际选择：列表起点从 703 降到 420 以内，不滚动能看到打野整行。
-- 9 月 19 日第 2 局：列表起点从 520 降到 360 以内。
-- 非重点的上单一行，没展开时高度从约 250 降到 130 以内。
-- 数字不变：10 月 3 日第 4 局载入禁用后，Tactical 3 → 1、Berserker 5 → 3、Vulcan 5 → 2、Isles 5 → 3。
-- 自己设定选 BO3 第 3 局或 BO5 第 5 局时，面板写明是最后一局；刷新后选择还在。
-- 手机宽 390：主页面、`Track record`、`Worlds final` 都不用横着滑；主页面总长（9 月 19 日第 2 局）从 5494 明显缩短。
-- 任务 1–5 的测试仍然通过；`git status` 里看不到数据或缓存。
-- 改完请一个没参与的 agent 挑错，再改一轮，最多两轮。
-- 之后找 2–3 个懂 LoL 的人试用，由用户安排。
+## Numbers to check
+- 1440×900, October 3, game 4, bans loaded and real picks shown: the list starts below 420 instead of 703, and the whole jungle row is visible without scrolling.
+- September 19, game 2: the list starts below 360 instead of 520.
+- The faded top row is under 130 high when folded, instead of about 250.
+- The numbers stay the same: October 3, game 4, bans loaded: Tactical 3 → 1, Berserker 5 → 3, Vulcan 5 → 2, Isles 5 → 3.
+- Own setup at BO3 game 3 or BO5 game 5: the panel says it is the last game. The choice stays after a refresh.
+- Phone width 390: main page, `Track record` and `Worlds final` need no sideways scrolling, and the main page (September 19, game 2) is clearly shorter than 5494.
+- The tests of tasks 1–5 still pass; `git status` shows no data or cache files.
+- Afterwards an agent that did not build it looks for mistakes. At most two rounds.
+- Then 2–3 people who know LoL try it, arranged by the author.
 
-## 结果
-| 检查 | 改前 | 改后 |
+## Result
+| Check | Before | After |
 |---|---|---|
-| 10 月 3 日第 4 局，列表起点 | 703 | 387 |
-| 9 月 19 日第 2 局，列表起点 | 520 | 303 |
-| 上单一行（收起时） | 254 | 85–122 |
-| 手机主页面总长，9 月 19 日第 2 局 | 5494 | 约 4050 |
+| October 3, game 4, start of the list | 703 | 387 |
+| September 19, game 2, start of the list | 520 | 303 |
+| Top row, folded | 254 | 85–122 |
+| Phone, main page length, September 19, game 2 | 5494 | about 4050 |
 
-- 例外：载入禁用、显示实际选择、又选了 `Top side` 时，变淡的下路和辅助各高 141，略超 130。
-- 手机上 10 月 3 日第 4 局，列表仍从约 1250 处开始，还是偏长。
-- `Champion pools` 的样本提示从 10 局改成 30 局，和主页面一致（用户同意）。
-- 自己设定里，BO5 换成 BO3 时，如果局数因此改变，禁用会清空，换回去不会恢复。
+- Exception: with bans loaded, real picks shown and `Top side` chosen, the faded bot and support rows are 141 high, slightly over 130.
+- On a phone, October 3, game 4, the list still starts at about 1250, which is long.
+- The small-sample note in `Champion pools` went from 10 to 30 games, the same as the main page (the author agreed).
+- In the own setup, if switching from BO5 to BO3 changes the game number, the bans are cleared and do not come back.
 
-## 用户已决定（2026-12-26）
-1. 非重点位置把 `Played 1–2 times` 收起来：可以。
-2. 决赛页那句英文：可以。
-3. `Champion pools` 样本提示改成 30 局：可以。
+## Decided by the author (2026-12-26)
+1. Fold `Played 1–2 times` for roles outside the focus: yes.
+2. The sentence on the final page: yes.
+3. The small-sample note in `Champion pools` at 30 games: yes.

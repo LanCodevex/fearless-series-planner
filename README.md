@@ -102,7 +102,7 @@ The lists do **not** predict the next pick. Together they held 84% of the picks,
 - The AI agent wrote the code. The author chose the problem, set the draft rules, judged the champions and pairs, and approved each task before work on it began.
 - One short conversation in the Claude desktop app checked the hackathon rules and answered questions. It changed no code.
 - The full story, with examples, is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
-- Every task has a short note in `docs/` with its goal, limits and numbers to check. The notes are in Chinese, the author's language.
+- Every task has a short note in `docs/` with its goal, limits and numbers to check. They were first written in Chinese, the author's language, and then translated.
 - Python and FastAPI for the calculations; plain HTML, CSS and JavaScript for the pages.
 
 Run the tests, which also need the match data:

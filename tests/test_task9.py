@@ -1,4 +1,4 @@
-"""对照 docs/09-champion-history.md 的完成标准。运行：.venv\\Scripts\\python -m unittest"""
+"""The numbers to check in docs/09-champion-history.md. Run: .venv\\Scripts\\python -m unittest"""
 import unittest
 
 from app.build_cache import load_cache

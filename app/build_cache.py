@@ -1,7 +1,7 @@
-"""读取 2026 年 LCS 的比赛文件，算出每局每个选手的位置，存到 cache/。
+"""Reads the LCS 2026 match files, works out every player's role in every game, and saves the result in cache/.
 
-单独运行（强制重算）：  .venv\\Scripts\\python -m app.build_cache
-比赛数据只读，不会被修改或复制。
+Run it alone to rebuild the cache:  .venv\\Scripts\\python -m app.build_cache
+The match data is only read, never changed or copied.
 """
 import csv
 import json
@@ -21,10 +21,10 @@ DATA_DIR = Path(
     os.environ.get("STL_DATA_DIR") or PROJECT_DIR.parent / "stl-hackathon-2026-grid-starter"
 )
 CACHE_FILE = PROJECT_DIR / "cache" / "lcs2026_games.json"
-CACHE_VERSION = 4  # 改了计算方法或缓存格式就加 1，旧缓存会自动重算
+CACHE_VERSION = 4  # add 1 when the method or the format changes; old caches are then rebuilt
 
-LANE_START, LANE_END = 150, 600  # 游戏时间（秒）
-# 比赛日按美国西海岸时间算；用 UTC 的话，一个晚上的系列赛会被拆成两天。
+LANE_START, LANE_END = 150, 600  # game time in seconds
+# Match days use US Pacific time. In UTC, one evening's series would be split over two days.
 LEAGUE_TZ = ZoneInfo("America/Los_Angeles")
 
 
@@ -41,7 +41,7 @@ def lcs_2026_series():
 
 
 def scan_series(path):
-    """读一个比赛文件，返回 (每局最后的完整状态, 每局每人的对线期站位, 赛制如 best-of-5)。"""
+    """Read one match file. Returns (last full state of each game, early positions per game and player, format such as best-of-5)."""
     final_games = {}
     series_format = None
     samples = defaultdict(lambda: defaultdict(list))
@@ -66,21 +66,21 @@ def scan_series(path):
 
 
 def best_of_number(series_format):
-    """"best-of-5" -> 5；认不出来就返回 None。"""
+    """"best-of-5" -> 5, or None if it is not recognized."""
     name = series_format.get("name", "") if isinstance(series_format, dict) else series_format or ""
     number = name.rsplit("-", 1)[-1]
     return int(number) if name.startswith("best-of-") and number.isdigit() else None
 
 
 def read_bans(game):
-    """按先后顺序返回这一局的禁用：[{champion, team_id}]。"""
+    """The bans of this game, in order: [{champion, team_id}]."""
     bans = [a for a in game.get("draftActions") or [] if a["type"] == "ban"]
     bans.sort(key=lambda a: int(a["sequenceNumber"]))
     return [{"champion": a["draftable"]["name"], "team_id": a["drafter"]["id"]} for a in bans]
 
 
 def process_series(series, valid_games):
-    """返回 (算好的对局, 算不出来的对局及原因)。"""
+    """Returns (finished games, games that could not be worked out and why)."""
     final_games, samples, series_format = scan_series(DATA_DIR / series["file"])
     best_of = best_of_number(series_format)
     start = datetime.fromisoformat(series["scheduled_start"].replace("Z", "+00:00"))
@@ -160,7 +160,7 @@ def build_cache():
     CACHE_FILE.parent.mkdir(exist_ok=True)
     temp = CACHE_FILE.with_suffix(".tmp")
     temp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    temp.replace(CACHE_FILE)  # 写完整了才替换，中途关掉也不会留下坏缓存
+    temp.replace(CACHE_FILE)  # replaced only when complete, so stopping halfway leaves no broken cache
     print(f"Done: {len(games)} games, {len(skipped)} team-games skipped.")
     for s in skipped:
         print("  skipped:", s)
@@ -168,7 +168,7 @@ def build_cache():
 
 
 def load_cache():
-    """有可用的缓存就直接读，没有才重新计算。"""
+    """Read the cache if it is usable, otherwise build it."""
     if CACHE_FILE.exists():
         data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
         if data.get("version") == CACHE_VERSION:
