@@ -37,7 +37,7 @@ A coach who opens it should be able to answer three questions:
 | 4 | Check against played matches, see `04-check-against-history.md` | Done, numbers checked. The lists cannot predict the next pick; do not call 84% accuracy |
 | 5 | The final as an opening, and switching plans, see `05-worlds-final.md` | Done, data checked |
 | 6 | Polishing, see `06-polish.md`; trying it with people who know LoL | Pages done. The trial with other people was dropped by the author, so nobody outside the project has tried it |
-| 7 | Online demo, see `07-online-demo.md`; video, English texts, submission | Demo built, not published. README, `AI_SHOWCASE.md`, `METHODOLOGY.md` and the script (`11-video-script.md`) are written, and the video is finished. Next: publish the repository, demo and video, then submit |
+| 7 | Online demo, see `07-online-demo.md`; video, English texts, submission | Demo published at https://lancodevex.github.io/fearless-series-planner/ . README, `AI_SHOWCASE.md`, `METHODOLOGY.md` and the script (`11-video-script.md`) are written, and the video is finished. The video is at https://youtu.be/P94g3KvaYNc . Next: submit |
 | 8 | A new look: light, portraits, pools that shrink, see `08-visual-redesign.md` | Done, reviewed, one round of changes |
 | 9 | Last date, results and opponents' bans, see `09-champion-history.md` | Done, numbers checked |
 | 10 | The series plan, see `10-series-plan.md` | Done, reviewed, one round of changes. Played games (grey columns) and an explanation added on 2026-12-27 |
@@ -105,17 +105,17 @@ To do:
 - [x] The participant is of legal age (confirmed by the author, 2026-12-27)
 - [x] Training on inputs is turned off in the AI tool (confirmed by the author, 2026-12-27)
 - [x] `.idea` is committed
-- [x] English description: features, method, use of data (`README.md`); add the demo address after publishing
+- [x] English description: features, method, use of data (`README.md`), with the demo address
 - [x] Methodology write-up (required): `METHODOLOGY.md`, first draft
 - [x] Say honestly which AI tools were used (README and `AI_SHOWCASE.md`)
 - [x] Notes, `AGENTS.md` and code comments in English
 - [x] `AI_SHOWCASE.md`: a screenshot of PyCharm with the conversation in English
 - [x] Language of the material: everything in English (the author checked the rules)
 - [ ] Riot policies (first look on 2026-12-27, see below): the author registers the project with their own account and asks about portraits
-- [ ] Public repository (GitHub, GitLab or Bitbucket), with an open-source license that shows in its About section
-- [ ] No match data or cache in the repository, including earlier commits
-- [ ] A demo address that judges can open
-- [ ] Public YouTube video. The rules say shorter than 3 minutes; we stay within 2:50. It must show the tool running, with no unlicensed trademarks, music or other protected material (script: `11-video-script.md`)
+- [x] Public repository with an open-source license that shows in its About section: https://github.com/LanCodevex/fearless-series-planner
+- [x] No match data or cache in the repository, including earlier commits
+- [x] A demo address that judges can open
+- [x] Public YouTube video: https://youtu.be/P94g3KvaYNc . The rules say shorter than 3 minutes; we stay within 2:50. It must show the tool running, with no unlicensed trademarks, music or other protected material (script: `11-video-script.md`)
 - [ ] Enter the AI workflow prize with a link to `AI_SHOWCASE.md`
 - [ ] Take the online demo down when judging ends: section 6 of the data license ends the permission then
 

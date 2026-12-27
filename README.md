@@ -8,6 +8,8 @@ In a Fearless series, a ban removes a champion for **one game**. A pick removes 
 
 **[Open the online demo](https://lancodevex.github.io/fearless-series-planner/)**: nothing to install. It holds the two Cloud9 vs LYON series.
 
+**[Watch the 2-minute video](https://youtu.be/P94g3KvaYNc)**
+
 It answers three questions before each game:
 
 1. Which regular champions does each player still have?
