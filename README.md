@@ -74,6 +74,8 @@ Champion portraits load from Riot's Data Dragon, so they need an internet connec
 
 ## How the numbers are made
 
+The reasoning behind these choices is in [METHODOLOGY.md](METHODOLOGY.md).
+
 - **Data:** the official GRID match data for all 75 LCS 2026 series, 212 games.
 - **Roles:** the data does not name each player's role, so it is worked out for every game. The jungler has the most jungle minions, the support has the fewest lane minions, and the other three are separated by where they stand between 2:30 and 10:00.
 - **Regular pick:** a champion the player used in at least 3 LCS 2026 games for this team and role.
@@ -96,8 +98,10 @@ The lists do **not** predict the next pick. Together they held 84% of the picks,
 
 ## How it was built
 
-- **PyCharm** was the development environment, with **Claude Code** (Anthropic) running inside it as the AI coding agent.
+- **PyCharm** was the development environment. **Claude Code** (Anthropic), the AI coding agent, ran in **JetBrains Air** inside PyCharm.
 - The AI agent wrote the code. The author chose the problem, set the draft rules, judged the champions and pairs, and approved each task before work on it began.
+- One short conversation in the Claude desktop app checked the hackathon rules and answered questions. It changed no code.
+- The full story, with examples, is in [AI_SHOWCASE.md](AI_SHOWCASE.md).
 - Every task has a short note in `docs/` with its goal, limits and numbers to check. The notes are in Chinese, the author's language.
 - Python and FastAPI for the calculations; plain HTML, CSS and JavaScript for the pages.
 
@@ -123,5 +127,7 @@ The code is under the [MIT License](LICENSE). That license does not cover:
 - **Worlds 2026 final** picks and bans, typed in by hand from the public pages named in `app/static/worlds-final.json`.
 - **Champion portraits**, owned by Riot Games, loaded from Data Dragon and visible in the screenshots.
 - **Barlow fonts**, under the SIL Open Font License in `app/static/fonts/OFL.txt`.
+
+Fearless Series Planner was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
 
 This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
