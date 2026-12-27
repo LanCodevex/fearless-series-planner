@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-demo>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worlds 2026 final</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="final.css">
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <div id="top">
+    <a class="brand" href="./">Fearless series planner</a>
+    <nav aria-label="Pages">
+      <a href="./">Series planner</a>
+      <a href="pools.html">Champion pools</a>
+      <a href="track.html">Track record</a>
+      <a href="final.html" aria-current="page">Worlds final</a>
+    </nav>
+  </div>
+  <p id="demo-note">Online demo: the two Cloud9 vs LYON series of September 19 and October 3, 2026. The full version runs on your computer with the hackathon’s GRID data.</p>
+  <main>
+    <h1>A ban removes a champion for one game. A pick removes it for the rest of the series.</h1>
+    <p id="lead">Worlds 2026 final, Fearless draft: BLG beat Gen.G 3–1. <span id="count"></span></p>
+    <p id="message" role="alert"></p>
+    <div id="content" hidden>
+      <div id="top-row">
+        <div id="stories" role="group" aria-label="Examples"></div>
+      </div>
+      <section id="path" aria-labelledby="path-title">
+        <h2 id="path-title" role="status"></h2>
+        <ol id="steps"></ol>
+        <p id="read"></p>
+        <div id="go">
+          <a id="next" href="./?series=3000372&amp;game=2">Now plan it for Cloud9 vs LYON</a>
+          <p>In our read, BLG played through top side. The planner opens on Bot side; switch it with Play through.</p>
+        </div>
+      </section>
+      <p id="hint">Click any champion to follow it through the series.</p>
+      <div id="games"></div>
+    </div>
+  </main>
+  <footer>
+    <p id="sources"></p>
+    <p>Picks are listed by role; the pages above do not give the full pick order. There are no champion pools here, because the match data set has no 2026 games for BLG or Gen.G. “Our read” is our own opinion, not a statement by either team.</p>
+    <p>Fearless Series Planner was created under Riot Games’ “Legal Jibber Jabber” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
+    <p>This project isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <script src="common.js"></script>
+  <script src="final.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+/* Worlds final page. Shared basics are in style.css. */
+#lead { margin: 10px 0 0; font-size: 18px; max-width: 100ch; }
+#message { color: var(--warn); }
+#message:empty { display: none; }
+#top-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 22px; }
+#stories { display: flex; flex-wrap: wrap; gap: 8px; }
+#stories button { font-weight: 600; }
+#stories button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+#path { margin-top: 16px; }
+#path h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font-size: 26px; font-weight: 600; }
+#path h2 .portrait { width: 56px; }
+#steps, #games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; }
+#steps { margin: 0; padding: 0; list-style: none; }
+#steps li { display: flex; flex-direction: column; min-height: 92px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
+#steps strong { font: 600 21px/1.2 var(--narrow); }
+#steps span, #steps small { font-size: 13px; }
+#steps small { color: var(--muted); }
+#steps .banned { background: #fdeeee; border: 1px dashed #b3423f; color: #8f2320; }
+#steps .banned small { color: inherit; }
+#steps .picked { background: var(--team); border-color: var(--team); color: #fff; }
+#steps .picked small { color: inherit; }
+#steps .gone { background: #e8ecf0; color: var(--muted); }
+#steps .open strong { font-weight: 400; color: var(--muted); }
+#read { margin: 12px 0 0; max-width: 85ch; font-size: 16px; }
+#hint { margin: 26px 0 8px; color: var(--muted); }
+
+.game { padding: 12px 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
+.game h3 { margin: 0; font-size: 22px; font-weight: 600; }
+.game h4 { margin: 0 0 6px; font-size: 19px; font-weight: 600; color: var(--team); }
+.result, .label { margin: 0; font-size: 13px; color: var(--muted); }
+.team { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.game ul { margin: 0; padding: 0; list-style: none; }
+.picks li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.picks small { font-size: 13px; color: var(--muted); }
+.label { margin: 10px 0 5px; }
+.bans { display: flex; flex-wrap: wrap; gap: 5px; }
+.champion { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 9px 0 3px; border-color: transparent; }
+.champion:has(.no-portrait) { padding-left: 9px; border-color: var(--line); }
+.champion .portrait { width: 28px; }
+.champion.pick { font-weight: 600; }
+.champion.ban { height: 28px; padding-right: 7px; border: 1px solid #e3b9b7; font-size: 14px; color: #8f2320; }
+.champion.ban .portrait { width: 22px; filter: grayscale(.4); }
+.champion[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+#go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+#go p { margin: 0; color: var(--muted); }
+#next { padding: 9px 18px; border-radius: 4px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+footer a { color: var(--accent); }
+
+@media (max-width: 900px) {
+  #games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+@media (max-width: 560px) {
+  #games { grid-template-columns: minmax(0, 1fr); }
+}
