@@ -181,7 +181,7 @@ p.drain { margin: 0; }
 .plan-top button { height: 32px; font-size: 14px; }
 #plan { scroll-margin-top: 12px; }
 #plan-board { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
-.plan-row { display: grid; grid-template-columns: 142px repeat(var(--games), minmax(0, 1fr)) 124px; }
+.plan-row { display: grid; grid-template-columns: 142px var(--played, ) repeat(var(--games), minmax(0, 1fr)) 124px; }
 .plan-row + .plan-row { border-top: 1px solid var(--line); }
 .plan-row > * { padding: 8px 10px; }
 .plan-row > * + * { border-left: 1px solid var(--line); }
@@ -190,6 +190,12 @@ p.drain { margin: 0; }
 .plan-head span:last-child { font: 500 13px/1.2 Barlow, system-ui, sans-serif; color: var(--muted); }
 .plan-who h3 { margin: 0; padding-left: 8px; border-left: 4px solid var(--team); font-size: 21px; line-height: 1.1; font-weight: 600; overflow-wrap: anywhere; }
 .plan-who small { display: block; padding-left: 12px; font-size: 13px; color: var(--muted); }
+#plan-start { flex: 1 1 320px; margin: 0; font-size: 14px; color: var(--muted); }
+.plan-row > .plan-played { padding-inline: 6px; background: var(--page); color: var(--muted); text-align: center; }
+div.plan-played { font: 500 14px/1.1 var(--narrow); overflow-wrap: anywhere; }
+.plan-played .portrait { display: block; width: 28px; margin: 0 auto 3px; filter: grayscale(1); opacity: .75; }
+.for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.plan-played small { display: block; margin-top: 2px; font-size: 12px; }
 .plan-cell { display: flex; flex-direction: column; gap: 4px; }
 .plan-game { display: none; }
 .place { display: flex; align-items: flex-start; gap: 8px; width: 100%; height: auto; padding: 4px; border-color: transparent; text-align: left; font-size: 13px; line-height: 1.25; }
@@ -279,7 +285,7 @@ p.drain { margin: 0; }
 }
 /* One line per game under each player. */
 @media (max-width: 900px) {
-  .plan-head { display: none; }
+  .plan-head, .plan-row > .plan-played { display: none; }
   .plan-row { grid-template-columns: minmax(0, 1fr) auto; }
   .plan-row > * + * { border-left: 0; }
   .plan-left { grid-column: 2; grid-row: 1; text-align: right; }

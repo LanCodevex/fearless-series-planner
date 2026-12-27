@@ -14,6 +14,15 @@ const currentGame = () => (state.mode === "played" ? state.game : state.customGa
 const lastGame = () => (state.mode === "played" ? view.detail.best_of : state.bestOf);
 const gamesLeft = () => Array.from({ length: lastGame() - currentGame() + 1 }, (_, i) => currentGame() + i);
 
+// Why the plan does not start at game 1.
+function planStartText() {
+  const before = currentGame() - 1;
+  if (!before) return "";
+  const start = state.mode === "custom" ? `This plan starts at game ${currentGame()}.`
+    : before === 1 ? "Game 1 is already played." : `Games 1–${before} are already played.`;
+  return `${start} To plan from an earlier game, change “Before game” above.`;
+}
+
 function setPlanned(team, role, game, index, champion) {
   state.clearedPlan = null; // an edit ends the chance to undo
   const places = [...planned(team, role, game)];
@@ -140,9 +149,22 @@ function planPlace(team, role, game, index, actual) {
   return button;
 }
 
+// What was really picked in a game before this one. It cannot be changed.
+function playedCell(team, role, game, player) {
+  const pick = game.lineups[team.id][role];
+  const cell = el("div", "plan-played");
+  cell.append(el("b", "for-readers", `Game ${game.number}, played: `), portrait(pick.champion), el("span", "", pick.champion));
+  // Someone else may have played this position then.
+  if (pick.player_id !== player?.player_id) cell.append(el("small", "", `by ${pick.name.trim()}`));
+  return cell;
+}
+
 function renderPlan(actual) {
   const team = planTeam();
   const games = gamesLeft();
+  const played = state.mode === "played" ? view.detail.games.filter((g) => g.number < state.game) : [];
+  $("plan-start").textContent = planStartText();
+  $("plan-start").hidden = !planStartText();
   $("plan-teams").replaceChildren(...view.teams.map((t) => {
     const button = el("button", "", t.name);
     button.type = "button";
@@ -163,15 +185,17 @@ function renderPlan(actual) {
   const board = $("plan-board");
   board.className = side(team);
   board.style.setProperty("--games", games.length);
+  board.style.setProperty("--played", played.length ? `repeat(${played.length}, 78px)` : ""); // repeat(0) is not valid
   const head = el("div", "plan-row plan-head");
-  head.append(el("span", "", team.name), ...games.map((g) => el("span", "", `Game ${g}`)), el("span", "", "Regular picks for the rest of the series"));
+  head.append(el("span", "", team.name), ...played.map((g) => el("span", "plan-played", `Game ${g.number}`)),
+    ...games.map((g) => el("span", "", `Game ${g}`)), el("span", "", "Regular picks for the rest of the series"));
   board.replaceChildren(head, ...ROLES.map((role) => {
     const player = playerFor(team, role);
     const row = el("section", "plan-row");
     row.setAttribute("aria-label", `Plan for ${player?.name || role}`);
     const who = el("div", "plan-who");
     who.append(el("h3", "", player?.name || "No player on record"), el("small", "", role));
-    row.append(who, ...games.map((game) => {
+    row.append(who, ...played.map((game) => playedCell(team, role, game, player)), ...games.map((game) => {
       const cell = el("div", "plan-cell");
       cell.append(el("small", "plan-game", `Game ${game}`), planPlace(team, role, game, 0, actual));
       if (planned(team, role, game)[0]) cell.append(planPlace(team, role, game, 1, actual));
