@@ -13,6 +13,8 @@ stl-hackathon-2026-grid-starter/
 /site/
 # Local notes in Chinese
 /docs-zh/
+# The finished video, uploaded to YouTube
+/video/
 
 # Python
 .venv/

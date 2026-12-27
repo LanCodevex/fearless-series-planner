@@ -1,15 +1,18 @@
 # Task 7 (part 2): Video script
 
-Status: first draft (2026-12-27). The author will read it aloud with a timer, then it may change. The limit is 2:50.
+Status: done (2026-12-27), 2:03 long. The limit is 2:50.
 
-## Before recording
+## How it was recorded
+- The AI agent wrote a small program that opens the online demo in a separate browser, moves a pointer, clicks, and records the screen. Everything on screen is the real tool running.
+- The author made the voice with a text-to-speech website. The agent slowed it by 7%, added short pauses, and recorded the picture to match each sentence. The last screen says that the voice is computer-generated.
+- Subtitles are in a separate file for YouTube.
+
+## Rules for the recording
 - **Record the online demo, not the full version.** The demo holds only the two Cloud9 vs LYON series, so no other match can be seen. Run `.venv\Scripts\python -m app.export_demo`, then `.venv\Scripts\python -m http.server 8010 --bind 127.0.0.1 --directory site`.
-- Open two tabs: `http://127.0.0.1:8010/final.html` and `http://127.0.0.1:8010/?series=3000378&game=4`.
-- Use full screen. Close the bookmarks bar, notifications and chat apps. Show no email address or account.
+- Show no email address or account.
 - No music, no match footage, no Riot or team logos.
-- Read it once with a timer. If it is too long, cut the sentences marked "can be cut" instead of reading faster.
 
-## 1. Opening, 0:00–0:25
+## 1. Opening, 0:00–0:19
 On screen: the `Worlds final` page, with Cassiopeia's path through the four games lit up.
 
 - In the Worlds final, BLG banned Cassiopeia in game one.
@@ -19,7 +22,7 @@ On screen: the `Worlds final` page, with Cassiopeia's path through the four game
 - A ban lasts one game. A pick lasts the whole series.
 - So a coach must plan more than one game.
 
-## 2. Pools shrink game by game, 0:25–1:20
+## 2. Pools shrink game by game, 0:19–1:02
 On screen: switch to the main page, October 3, before game 4. Scroll slowly to the bot lane. Point at the bars, Berserker, Tactical's `only 28 games`, a shaded date, then `Focus`.
 
 - This is Fearless Series Planner. I built it for Cloud9 coaches.
@@ -32,10 +35,10 @@ On screen: switch to the main page, October 3, before game 4. Scroll slowly to t
 - Berserker started with ten. Then eight, then six, and now five.
 - Tactical started with four, and now has three.
 - Tactical has only twenty-eight games on record, so the tool tells us.
-- A yellow date means more than three months without that champion. *(can be cut)*
-- The coach can choose which roles stand out. *(can be cut)*
+- A yellow date means more than three months without that champion.
+- The coach can choose which roles stand out.
 
-## 3. Banned or picked, 1:20–1:50
+## 3. Banned or picked, 1:02–1:18
 On screen: click Bard in Vulcan's row, and the comparison opens at the bottom. Point at the left column, then the right. Do not press `Load actual bans` first, because the numbers would change.
 
 - Now I click Bard. Both supports use it.
@@ -44,7 +47,7 @@ On screen: click Bard in Vulcan's row, and the comparison opens at the bottom. P
 - If it gets picked, it is gone for both teams.
 - The tool shows both sides. The coach decides.
 
-## 4. The series plan, 1:50–2:25
+## 4. The series plan, 1:18–1:44
 On screen: click `Close`, then `Go to series plan`. Place Bard for Vulcan in Game 4 and Game 5; both turn red. Change Game 5 to Rakan; the right side shows 5 → 3.
 
 - This is the series plan. Grey columns are games already played.
@@ -55,7 +58,7 @@ On screen: click `Close`, then `Go to series plan`. Place Bard for Vulcan in Gam
 - With this plan, Vulcan goes from five regular champions to three.
 - The plan is saved in the link, so a coach can share it.
 
-## 5. Data and limits, 2:25–2:50
+## 5. Data and limits, 1:44–2:03
 On screen: switch to the `Track record` page and stay there.
 
 - The data comes from GRID: two hundred and twelve LCS games.
@@ -63,11 +66,6 @@ On screen: switch to the `Track record` page and stay there.
 - It shows what each choice uses up.
 - I built it in PyCharm, with Claude Code in JetBrains Air.
 - Thank you for watching.
-
-## Pronunciation
-- Cassiopeia: kass-ee-oh-PEE-uh
-- Isles: eyelz, with a silent first s
-- For player names and LYON, follow the official LCS casters.
 
 ## For the YouTube description
 - Both Riot notices (the same as at the end of the README), that the data comes from GRID, and the addresses of the demo and the repository.

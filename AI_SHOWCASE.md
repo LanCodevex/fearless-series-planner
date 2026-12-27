@@ -8,7 +8,7 @@
 |---|---|
 | **PyCharm** | The project's development environment |
 | **JetBrains Air**, inside PyCharm | Where the work with the AI agent took place |
-| **Claude Code** (Anthropic), running in Air | Reading the data, writing the notes, code and tests, checking the pages, and drafting the English texts |
+| **Claude Code** (Anthropic), running in Air | Reading the data, writing the notes, code and tests, checking the pages, drafting the English texts, and recording and editing the demo video |
 | **Claude desktop app** | One short conversation, to check the hackathon rules and answer questions. It changed no code |
 
 ## Who did what
@@ -30,6 +30,10 @@ Every task followed the same steps:
 4. **Check the numbers** from the note, on the page and in the tests.
 5. **Ask a fresh critic.** For most tasks, a second AI agent that did not build the work looks for mistakes. Then one round of fixes.
 6. **Commit** to Git after the author agrees, and update the plan.
+
+![PyCharm with Air: the agent asks for approval and the author answers](docs/images/pycharm-approval.png)
+
+*PyCharm with Air, cropped. Left: the project with one note per task. Right: before publishing, the agent lists what it will do, what becomes public and what is still open. Nothing is published until the author says yes.*
 
 Two files keep this going from one conversation to the next. [`AGENTS.md`](AGENTS.md) holds the standing rules, such as "never commit match data" and "show the number of games behind every statistic". [`docs/00-plan.md`](docs/00-plan.md) holds the decisions, the progress and the known weak points, so a new conversation can start where the last one stopped.
 
